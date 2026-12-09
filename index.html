@@ -173,7 +173,7 @@
       overflow: hidden;
     }
 
-    /* Left Pane (Index + Embedded AR Scanner) */
+    /* Left Pane (Index) */
     .pane-left {
       width: 47%;
       max-width: 560px;
@@ -406,7 +406,7 @@
     <!-- TAB 1: INDEX (7.6" Dual-Pane / 5.4" Cover Screen) -->
     <div id="tab-index" class="duo-workspace" data-mobile-view="list">
 
-      <!-- ============ LEFT PANE: Search + Filters + Embedded AR Scanner + 3-Col Grid ============ -->
+      <!-- ============ LEFT PANE: Search + Filters + 3-Col Grid ============ -->
       <section class="pane-left">
         <!-- Search Input -->
         <div class="relative mb-2.5 shrink-0">
@@ -422,46 +422,6 @@
           <button onclick="applyQuickFilter('gen1')" data-qf="gen1" class="qf-chip px-3 py-1 rounded-full text-[11px] font-semibold bg-[#252830] text-white/75 hover:text-white border border-white/8 shrink-0 transition">第一世代</button>
           <button onclick="applyQuickFilter('fire')" data-qf="fire" class="qf-chip px-3 py-1 rounded-full text-[11px] font-semibold bg-[#252830] text-white/75 hover:text-white border border-white/8 shrink-0 transition">火屬性</button>
           <button onclick="applyQuickFilter('forms')" data-qf="forms" class="qf-chip px-3 py-1 rounded-full text-[11px] font-semibold bg-[#252830] text-white/75 hover:text-white border border-white/8 shrink-0 transition">形態</button>
-        </div>
-
-        <!-- Embedded AR Scanner Live Module Card (Matches Mockup) -->
-        <div class="relative rounded-2xl overflow-hidden border border-white/12 bg-gradient-to-br from-[#192329] via-[#1D2824] to-[#15181E] mb-3 shrink-0 h-[132px] sm:h-[146px] shadow-lg">
-          <!-- Live Video Preview inside Left Pane -->
-          <video id="inlineArVideo" autoplay playsinline muted class="hidden w-full h-full object-cover"></video>
-
-          <!-- Idle Stylized AR Preview State (When camera is not yet active) -->
-          <div id="inlineArPlaceholder" onclick="activateInlineARCamera()" class="w-full h-full relative flex items-center justify-center cursor-pointer group">
-            <!-- Soft Environmental Backdrop Gradient -->
-            <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_75%,rgba(16,185,129,0.22),transparent_65%)]"></div>
-            <img id="inlineArPreviewSprite" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1.png" alt="AR 預覽" class="h-24 w-24 object-contain drop-shadow-[0_8px_16px_rgba(0,0,0,0.7)] group-hover:scale-105 transition duration-300" />
-            <div class="absolute bottom-2 left-3 right-16 text-[10px] text-white/70 bg-black/45 backdrop-blur-sm px-2.5 py-1 rounded-full inline-flex items-center gap-1.5 w-fit">
-              <span class="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-pulse"></span>
-              <span>點此啟動即時 AR 相機辨識（本機圖鑑庫比對）</span>
-            </div>
-          </div>
-
-          <!-- Top-Left Badge -->
-          <div class="pointer-events-none absolute top-2.5 left-3 flex items-center gap-1.5 z-10">
-            <span class="px-2 py-0.5 rounded-md bg-black/60 backdrop-blur-sm text-[11px] font-bold text-white/95 border border-white/10">AR 掃描辨識</span>
-            <span id="inlineArIndexBadge" class="px-2 py-0.5 rounded-md bg-[#10B981]/20 text-[#10B981] text-[10px] font-bold border border-[#10B981]/30">就緒</span>
-          </div>
-
-          <!-- Green Corner Targeting Reticle -->
-          <div class="pointer-events-none absolute inset-y-4 left-[18%] right-[26%]">
-            <span class="absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-[#10B981] rounded-tl-md"></span>
-            <span class="absolute top-0 right-0 w-4 h-4 border-t-2 border-r-2 border-[#10B981] rounded-tr-md"></span>
-            <span class="absolute bottom-0 left-0 w-4 h-4 border-b-2 border-l-2 border-[#10B981] rounded-bl-md"></span>
-            <span class="absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-[#10B981] rounded-br-md"></span>
-            <div class="ar-laser absolute left-1 right-1 h-[1.5px] bg-gradient-to-r from-transparent via-[#10B981] to-transparent"></div>
-          </div>
-
-          <!-- Right Circular Shutter Button (Matches Mockup) -->
-          <div class="absolute right-3 top-1/2 -translate-y-1/2 flex flex-col items-center gap-1.5 z-10">
-            <button onclick="handleInlineShutterClick()" title="拍照並辨識寶可夢" class="w-11 h-11 rounded-full bg-white p-1 shadow-[0_0_16px_rgba(0,0,0,0.65)] ring-2 ring-white/40 hover:scale-105 active:scale-90 transition flex items-center justify-center">
-              <span class="w-full h-full rounded-full border-2 border-[#1C1E22]/75 bg-white block"></span>
-            </button>
-            <button onclick="switchDockTab('scan')" title="開啟完整 AR 掃描模式" class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-black/60 text-white/85 hover:bg-black/80 border border-white/15">全屏</button>
-          </div>
         </div>
 
         <!-- Active Filter Pills Indicator (if advanced filters applied) -->
@@ -1777,6 +1737,11 @@
       });
 
       renderDetailPane(p);
+
+      // When a Pokémon is picked from the left list, the right pane always jumps back to the top
+      // (even if the previous Pokémon's details were scrolled far down).
+      const detailScroll = document.getElementById('detailPaneScroll');
+      if (detailScroll) detailScroll.scrollTop = 0;
 
       if (openOnMobile && isCoverScreen()) {
         setMobileView('detail');
