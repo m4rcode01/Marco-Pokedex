@@ -1,0 +1,2478 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Marco Pokédex Duo — 擬真硬體圖鑑機</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            dexRed: '#C82828',
+            dexRedDark: '#9A1B1B',
+            dexShell: '#F2F3F5',
+            dexShellDark: '#D8DCE2',
+            dexGold: '#D9A132',
+            dexNeon: '#00FF88',
+            dexScreen: '#15171B',
+            dexCard: '#1D2229',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* =========================================================
+       POKÉDEX DUO — Hardware-Style Immersive Skeuomorphic CSS
+       Palette: #C82828 | #F2F3F5 | #D9A132 | #00FF88 | #15171B
+       ========================================================= */
+    :root {
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --dex-red: #C82828;
+      --dex-shell: #F2F3F5;
+      --dex-gold: #D9A132;
+      --dex-neon: #00FF88;
+      --dex-screen: #15171B;
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 0%, #232832 0%, #101318 65%, #090b0e 100%);
+      color: #ffffff;
+      font-family: "Noto Sans TC", Inter, -apple-system, sans-serif;
+    }
+
+    /* Hardware Device Outer Bezel */
+    .duo-device-wrapper {
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: max(8px, var(--safe-top)) 8px max(8px, var(--safe-bottom)) 8px;
+    }
+
+    .duo-chassis {
+      width: 100%;
+      max-width: 1280px;
+      height: 100%;
+      max-height: 920px;
+      background: #1a1c20;
+      border-radius: 34px;
+      padding: 8px;
+      box-shadow:
+        0 28px 65px rgba(0, 0, 0, 0.78),
+        0 0 0 2px #3b4049,
+        inset 0 1px 2px rgba(255, 255, 255, 0.25);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Inner Pokédex Metallic Body */
+    .pokedex-inner-frame {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, #F2F3F5 0%, #E5E8ED 100%);
+      border-radius: 26px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Top Iconic Red Hardware Header with Stepped Bezel */
+    .hardware-header {
+      position: relative;
+      height: 76px;
+      shrink: 0;
+      background: linear-gradient(180deg, #D93232 0%, #C82828 58%, #A51D1D 100%);
+      border-bottom: 3px solid #15171B;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      z-index: 20;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Glowing Blue Camera Lens (Left Top) */
+    .hw-blue-lens {
+      width: 52px;
+      height: 52px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 35% 30%, #a8f0ff 0%, #2498ff 36%, #0b4a9e 78%, #07224a 100%);
+      border: 4px solid #E8ECF0;
+      box-shadow:
+        0 0 0 2px #474d57,
+        0 4px 12px rgba(0, 0, 0, 0.55),
+        inset 0 2px 6px rgba(255, 255, 255, 0.75);
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .hw-blue-lens:active {
+      transform: scale(0.94);
+    }
+    .hw-blue-lens::after {
+      content: '';
+      position: absolute;
+      top: 7px;
+      left: 9px;
+      width: 14px;
+      height: 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.78);
+      transform: rotate(-28deg);
+    }
+
+    /* 3 Hardware LEDs */
+    .hw-led {
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      border: 2px solid #d5d9e0;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45), inset 0 1px 3px rgba(255, 255, 255, 0.8);
+    }
+    .hw-led-red    { background: radial-gradient(circle at 35% 30%, #ff9b9b, #ef233c 65%, #8d0801); }
+    .hw-led-yellow { background: radial-gradient(circle at 35% 30%, #fff3a1, #f5b800 65%, #9c6b00); }
+    .hw-led-green  { background: radial-gradient(circle at 35% 30%, #a3ffd1, #00FF88 60%, #008a47); box-shadow: 0 0 10px rgba(0, 255, 136, 0.55), 0 2px 5px rgba(0,0,0,0.45); }
+
+    /* Dual-Screen Split Body */
+    .duo-body {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1.12fr;
+      min-height: 0;
+      position: relative;
+      background: #E8EBEF;
+    }
+
+    /* Center Foldable Hinge Seam */
+    .duo-hinge {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 47.17%;
+      width: 10px;
+      transform: translateX(-50%);
+      background: linear-gradient(90deg, rgba(0,0,0,0.18) 0%, rgba(255,255,255,0.45) 45%, rgba(0,0,0,0.22) 100%);
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    .left-pane, .right-pane {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      padding: 12px 14px 10px 14px;
+      position: relative;
+    }
+
+    /* Dark Recessed Tactical Display Screen */
+    .tactical-screen {
+      background-color: #15171B;
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.045) 1px, transparent 1px);
+      background-size: 20px 20px;
+      border-radius: 18px;
+      border: 3px solid #2b303a;
+      box-shadow:
+        inset 0 4px 18px rgba(0, 0, 0, 0.85),
+        0 2px 0 rgba(255, 255, 255, 0.85);
+      overflow: hidden;
+    }
+
+    /* AR Scanner Recessed Bezel */
+    .ar-bezel {
+      background: linear-gradient(145deg, #3c424d 0%, #23272f 100%);
+      border-radius: 16px;
+      padding: 5px;
+      box-shadow:
+        inset 0 2px 4px rgba(0, 0, 0, 0.65),
+        0 2px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    /* Pokédex Grid Card (Left Pane) */
+    .dex-hw-card {
+      background: linear-gradient(180deg, #212731 0%, #171b22 100%);
+      border: 1.5px solid #303947;
+      border-radius: 12px;
+      transition: all 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    .dex-hw-card:hover {
+      border-color: #5b6b82;
+      transform: translateY(-1px);
+    }
+    .dex-hw-card.selected-card {
+      background: linear-gradient(180deg, #382e1c 0%, #1e1a14 100%);
+      border: 2px solid #D9A132;
+      box-shadow: 0 0 14px rgba(217, 161, 50, 0.4), inset 0 0 12px rgba(217, 161, 50, 0.2);
+    }
+
+    /* Hardware Metallic Button */
+    .hw-btn {
+      background: linear-gradient(180deg, #ffffff 0%, #dfe3ea 100%);
+      border: 1.5px solid #b5bcc7;
+      color: #252a33;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      transition: all 0.14s ease;
+    }
+    .hw-btn:hover {
+      background: linear-gradient(180deg, #ffffff 0%, #eaedf2 100%);
+    }
+    .hw-btn:active {
+      transform: translateY(1px) scale(0.97);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.18);
+    }
+
+    /* Bottom Tactical Dock Buttons */
+    .dock-btn {
+      background: linear-gradient(180deg, #F7F8FA 0%, #D9DEE6 100%);
+      border: 1.5px solid #B5BDC9;
+      color: #2c333f;
+      border-radius: 13px;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15), inset 0 1px 0 #ffffff;
+      transition: all 0.15s ease;
+    }
+    .dock-btn:active {
+      transform: scale(0.95);
+    }
+    .dock-btn.dock-active {
+      background: linear-gradient(180deg, #F6D072 0%, #D9A132 100%);
+      border-color: #9e6e12;
+      color: #1f1706;
+      box-shadow: 0 0 12px rgba(217, 161, 50, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.75);
+    }
+
+    /* Custom Scrollbars */
+    .hw-scroll {
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+    }
+    .hw-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .hw-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+    }
+
+    /* Audio Synthesizer Waveform Bars */
+    @keyframes wavePulse {
+      0%, 100% { transform: scaleY(0.35); }
+      50%      { transform: scaleY(1); }
+    }
+    .wave-bar {
+      width: 2.5px;
+      border-radius: 999px;
+      background: #47d7ff;
+      transform-origin: center;
+      transition: height 0.2s ease;
+    }
+    .waveform-playing .wave-bar {
+      background: #00FF88;
+      animation: wavePulse 0.45s ease-in-out infinite;
+    }
+
+    /* Scanner Laser Line */
+    @keyframes scanLaser {
+      0%, 100% { top: 12%; opacity: 0.4; }
+      50%      { top: 86%; opacity: 1; }
+    }
+    .ar-laser {
+      animation: scanLaser 2.2s ease-in-out infinite;
+    }
+
+    /* Segmented Stat Blocks */
+    .stat-seg {
+      height: 8px;
+      border-radius: 2px;
+      flex: 1;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    /* =========================================================
+       RESPONSIVE: 5.4" Outer Cover Screen (< 880px)
+       ========================================================= */
+    @media (max-width: 880px) {
+      .duo-device-wrapper {
+        padding: 0;
+      }
+      .duo-chassis {
+        border-radius: 0;
+        max-height: none;
+        padding: 0;
+        box-shadow: none;
+      }
+      .pokedex-inner-frame {
+        border-radius: 0;
+      }
+      .hardware-header {
+        height: 64px;
+        padding: 0 14px;
+      }
+      .hw-blue-lens {
+        width: 42px;
+        height: 42px;
+        border-width: 3px;
+      }
+      .hw-led {
+        width: 13px;
+        height: 13px;
+      }
+      .duo-body {
+        display: flex;
+        flex-direction: column;
+      }
+      .duo-hinge {
+        display: none;
+      }
+      .left-pane, .right-pane {
+        flex: 1;
+        padding: 10px 10px 6px 10px;
+      }
+      /* Mobile switches between Left (Index/AR) and Right (Detail/Tools) */
+      .duo-body[data-mobile-view="left"] .right-pane-screen-wrap {
+        display: none;
+      }
+      .duo-body[data-mobile-view="left"] .right-pane {
+        flex: 0 0 auto;
+        padding-top: 4px;
+      }
+      .duo-body[data-mobile-view="right"] .left-pane {
+        display: none;
+      }
+      .left-chin-desktop {
+        display: none;
+      }
+    }
+
+    select option {
+      background-color: #1c2026;
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================
+       POKÉDEX DUO HARDWARE CHASSIS
+       ========================================================= -->
+  <div class="duo-device-wrapper">
+    <div class="duo-chassis">
+      <div class="pokedex-inner-frame">
+
+        <!-- ================= TOP RED HARDWARE HEADER ================= -->
+        <header class="hardware-header">
+          <!-- Left: Blue Lens + 3 Status LEDs -->
+          <div class="flex items-center gap-3.5 z-10">
+            <button onclick="activateARScanner()" title="啟動 AR 實境掃描儀" class="hw-blue-lens" aria-label="AR Camera Lens"></button>
+            <div class="flex items-center gap-2 -mt-3">
+              <span class="hw-led hw-led-red" title="錄影/掃描指示"></span>
+              <span class="hw-led hw-led-yellow" title="資料同步指示"></span>
+              <span id="statusLedGreen" class="hw-led hw-led-green" title="系統連線正常"></span>
+            </div>
+            <div class="hidden sm:flex flex-col ml-2">
+              <span class="text-[11px] font-mono font-bold tracking-widest text-white/75 uppercase">POKÉDEX DUO · VER 2.0</span>
+              <span class="text-[15px] font-black tracking-wide text-white drop-shadow">馬高 寶可夢圖鑑機</span>
+            </div>
+          </div>
+
+          <!-- Right: Hardware Status Pills (ZA Toggle, Caught Count, Forms Toggle) -->
+          <div class="flex items-center gap-2 z-10">
+            <button id="btnGameToggle" onclick="toggleGameFilter()" title="切換 全國圖鑑 / 傳說 Z-A" class="px-2.5 py-1 rounded-full bg-black/35 hover:bg-black/50 border border-white/25 text-[11px] font-mono font-extrabold text-dexNeon tracking-wider transition active:scale-95">
+              ALL
+            </button>
+            <button id="btnFormsToggle" onclick="toggleFormsMode()" title="切換 一般圖鑑 / 形態圖鑑" class="px-2.5 py-1 rounded-full bg-black/35 hover:bg-black/50 border border-white/25 text-[11px] font-bold text-white/95 transition active:scale-95">
+              一般
+            </button>
+            <div class="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/35 border border-white/20">
+              <span class="w-2 h-2 rounded-full bg-dexNeon"></span>
+              <span id="headerCaughtBadge" class="text-[11px] font-mono font-bold text-white">0/1025</span>
+            </div>
+          </div>
+
+          <!-- Iconic Stepped Pokédex Contour Accent -->
+          <svg class="absolute bottom-0 left-0 w-full h-4 pointer-events-none opacity-35" viewBox="0 0 1200 20" preserveAspectRatio="none">
+            <path d="M0 18 L340 18 L385 4 L1200 4" fill="none" stroke="#ffffff" stroke-width="2" />
+          </svg>
+        </header>
+
+        <!-- ================= DUAL-SCREEN BODY ================= -->
+        <div id="duoBody" class="duo-body" data-mobile-view="left">
+          <div class="duo-hinge"></div>
+
+          <!-- =================================================
+               LEFT PANE: SEARCH + AR SCANNER + 3-COL POKÉDEX GRID
+               ================================================= -->
+          <section class="left-pane gap-2.5">
+
+            <!-- 1. SEARCH POKÉDEX BAR -->
+            <div class="shrink-0">
+              <div class="flex items-center justify-between mb-1 px-0.5">
+                <span class="text-[10px] font-mono font-extrabold tracking-widest text-slate-600 uppercase">SEARCH POKÉDEX</span>
+                <span id="leftResultCount" class="text-[10px] font-mono font-bold text-slate-500">載入中...</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <div class="relative flex-1">
+                  <svg class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7.5"/><line x1="20" y1="20" x2="16.5" y2="16.5"/></svg>
+                  <input
+                    id="globalSearchInput"
+                    type="text"
+                    oninput="handleSearch(this.value)"
+                    placeholder="搜尋編號、繁中或英文名稱..."
+                    class="w-full bg-[#DCE0E6] text-slate-800 placeholder-slate-500 text-xs sm:text-[13px] font-semibold pl-9 pr-7 py-2 rounded-xl border border-slate-400/60 shadow-inner outline-none focus:border-dexGold focus:bg-white transition"
+                  />
+                  <button id="btnClearSearch" onclick="clearSearch()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-400/50 text-slate-800 text-[10px] font-bold flex items-center justify-center hover:bg-slate-400">✕</button>
+                </div>
+                <!-- Filter Modal Trigger -->
+                <button onclick="openFilterModal()" title="排序與篩選" class="hw-btn relative w-9 h-9 rounded-xl flex items-center justify-center shrink-0">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="17" x2="14" y2="17"/></svg>
+                  <span id="filterActiveDot" class="hidden w-2.5 h-2.5 rounded-full bg-dexRed absolute -top-0.5 -right-0.5 ring-2 ring-white"></span>
+                </button>
+                <!-- Refresh / Sync Trigger -->
+                <button onclick="forceRefreshData()" title="重新同步圖鑑資料" class="hw-btn w-9 h-9 rounded-xl flex items-center justify-center shrink-0">
+                  <svg id="syncIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+                </button>
+              </div>
+              <!-- Active Filter Chips -->
+              <div id="activeFiltersBar" class="hidden flex flex-wrap items-center gap-1 mt-1.5"></div>
+            </div>
+
+            <!-- 2. AR SCANNER / 實境掃描儀 HUD WINDOW -->
+            <div class="ar-bezel shrink-0">
+              <div class="relative w-full h-[142px] sm:h-[168px] rounded-[12px] overflow-hidden bg-[#0c1419] select-none">
+                <!-- Live Camera Stream OR Simulated Tactical Forest/Radar Backdrop -->
+                <video id="arVideo" autoplay playsinline muted class="hidden w-full h-full object-cover"></video>
+                <img id="arSnapshotImg" alt="AR 拍攝畫面" class="hidden w-full h-full object-contain bg-black" />
+                <canvas id="arCanvas" class="hidden"></canvas>
+
+                <!-- Idle Tactical HUD Background -->
+                <div id="arIdleBg" class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_#1b3a34_0%,_#0d1e22_60%,_#080d11_100%)] flex items-center justify-center">
+                  <div class="absolute inset-0 opacity-20" style="background-image: linear-gradient(#00FF88 1px, transparent 1px), linear-gradient(90deg, #00FF88 1px, transparent 1px); background-size: 24px 24px;"></div>
+                  <!-- Central Tactical Reticle -->
+                  <div class="relative w-28 h-20 flex items-center justify-center">
+                    <span class="absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-dexNeon/80"></span>
+                    <span class="absolute top-0 right-0 w-4 h-4 border-t-2 border-r-2 border-dexNeon/80"></span>
+                    <span class="absolute bottom-0 left-0 w-4 h-4 border-b-2 border-l-2 border-dexNeon/80"></span>
+                    <span class="absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-dexNeon/80"></span>
+                    <div class="w-12 h-12 rounded-full border border-dexNeon/50 flex items-center justify-center">
+                      <span class="w-1.5 h-1.5 rounded-full bg-dexGold shadow-[0_0_8px_#D9A132]"></span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Laser Scan Line (shown when live or analyzing) -->
+                <div id="arLaserLine" class="hidden ar-laser absolute left-4 right-4 h-0.5 bg-gradient-to-r from-transparent via-dexNeon to-transparent shadow-[0_0_12px_#00FF88] pointer-events-none z-10"></div>
+
+                <!-- HUD Top Overlay -->
+                <div class="absolute top-2 left-2.5 right-2.5 flex items-start justify-between pointer-events-none z-10">
+                  <div class="leading-tight drop-shadow">
+                    <div class="text-[10px] font-mono font-extrabold tracking-widest text-white/95">AR SCANNER</div>
+                    <div class="text-[11px] font-bold text-dexNeon">實境掃描儀</div>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <!-- Signal bars -->
+                    <div class="flex items-end gap-[2px] h-3">
+                      <span class="w-[2.5px] h-1 bg-dexNeon rounded-sm"></span>
+                      <span class="w-[2.5px] h-1.5 bg-dexNeon rounded-sm"></span>
+                      <span class="w-[2.5px] h-2 bg-dexNeon rounded-sm"></span>
+                      <span class="w-[2.5px] h-3 bg-dexNeon rounded-sm"></span>
+                    </div>
+                    <!-- Battery -->
+                    <div class="w-5 h-2.5 border border-white/80 rounded-[3px] p-[1px] flex items-center">
+                      <div class="w-full h-full bg-dexNeon rounded-[1px]"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- HUD Bottom Overlay Controls -->
+                <div class="absolute bottom-2 left-2.5 right-2.5 flex items-end justify-between gap-2 z-20">
+                  <div class="text-[9px] font-mono text-white/80 leading-tight drop-shadow pointer-events-none">
+                    <div id="arHudStatus">STANDBY · LOCAL MATCH</div>
+                    <div id="arHudClock">2026-12-09 21:00</div>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <label class="px-2 py-1 rounded-lg bg-black/65 hover:bg-black/85 border border-white/25 text-[10px] font-bold text-white cursor-pointer transition">
+                      上傳照片
+                      <input id="arFileInput" type="file" accept="image/*" capture="environment" onchange="handleScannerFileUpload(event)" class="hidden" />
+                    </label>
+                    <button id="btnArPrimaryAction" onclick="handleArPrimaryClick()" class="px-2.5 py-1 rounded-lg bg-dexNeon/90 hover:bg-dexNeon text-[#071a10] text-[10px] font-extrabold shadow transition active:scale-95">
+                      啟動鏡頭
+                    </button>
+                    <button id="btnArStop" onclick="stopArCamera()" class="hidden px-2 py-1 rounded-lg bg-red-600/90 hover:bg-red-500 text-white text-[10px] font-bold transition">
+                      關閉
+                    </button>
+                  </div>
+                </div>
+
+                <!-- AR Analyzing / Match Result Overlay -->
+                <div id="arOverlayBox" class="hidden absolute inset-0 bg-black/82 backdrop-blur-sm z-30 flex flex-col items-center justify-center p-3 text-center"></div>
+              </div>
+            </div>
+
+            <!-- 3. 3-COLUMN POKÉDEX CARD GRID (Recessed Dark Screen) -->
+            <div class="tactical-screen flex-1 min-h-0 flex flex-col">
+              <div id="dexLoading" class="flex-1 flex flex-col items-center justify-center p-6 text-center space-y-2.5">
+                <div class="w-8 h-8 rounded-full border-[3px] border-dexNeon/25 border-t-dexNeon animate-spin"></div>
+                <p class="text-xs font-bold text-white/85">正在同步 PokéAPI 全國圖鑑...</p>
+                <p id="loadingProgressText" class="text-[10px] text-white/45 font-mono">1,025 Species · Traditional Chinese</p>
+              </div>
+
+              <div id="dexGridScroll" class="hidden flex-1 hw-scroll p-2.5">
+                <div id="dexCardGrid" class="grid grid-cols-3 gap-2"></div>
+              </div>
+            </div>
+
+            <!-- 4. LEFT HARDWARE CHIN (Gold Play Triangle + Hinge Bar + M Emblem) -->
+            <div class="left-chin-desktop shrink-0 flex items-center justify-between px-2 pt-0.5">
+              <button onclick="selectNextPokemon()" title="下一隻寶可夢" class="w-8 h-7 flex items-center justify-center hover:scale-110 active:scale-95 transition">
+                <svg class="w-6 h-6 text-dexGold drop-shadow-[0_2px_3px_rgba(0,0,0,0.35)]" viewBox="0 0 24 24" fill="currentColor" stroke="#855a08" stroke-width="1.2">
+                  <polygon points="5,3 20,12 5,21" />
+                </svg>
+              </button>
+              <div class="w-28 h-2.5 rounded-full bg-gradient-to-b from-slate-400/70 to-slate-200 border border-slate-400/50 shadow-inner"></div>
+              <span class="font-mono font-black text-xl tracking-tighter text-slate-600 select-none drop-shadow-[0_1px_0_#fff]">M</span>
+            </div>
+          </section>
+
+          <!-- =================================================
+               RIGHT PANE: TACTICAL DISPLAY SCREEN + TACTICAL DOCK
+               ================================================= -->
+          <section class="right-pane gap-2.5">
+
+            <!-- MAIN DARK TACTICAL DISPLAY SCREEN -->
+            <div class="right-pane-screen-wrap tactical-screen flex-1 min-h-0 flex flex-col relative">
+
+              <!-- VIEW A: POKÉMON DETAIL TACTICAL SCREEN (Default Index View) -->
+              <div id="rightView-index" class="flex-1 min-h-0 hw-scroll p-3 sm:p-4 flex flex-col gap-3">
+                <!-- Populated dynamically by renderRightDetailScreen() -->
+              </div>
+
+              <!-- VIEW B: TEAM BUILDER SCREEN -->
+              <div id="rightView-team" class="hidden flex-1 min-h-0 hw-scroll p-3.5 sm:p-4 space-y-4">
+                <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
+                  <div>
+                    <h2 class="text-base sm:text-lg font-black text-white flex items-center gap-2">
+                      <span class="w-2 h-2 rounded-full bg-dexNeon"></span>
+                      對戰隊伍編制 (TEAM)
+                    </h2>
+                    <p class="text-[11px] text-slate-400">點選寶可夢詳情中的「加入隊伍」即可編制最多 6 隻</p>
+                  </div>
+                  <button onclick="clearTeam()" class="px-3 py-1 rounded-lg bg-red-500/20 hover:bg-red-500/35 text-red-300 text-xs font-bold border border-red-500/30 transition">清空</button>
+                </div>
+                <div id="teamSlotsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+                <div id="teamAnalysisCard" class="bg-[#1D2229] rounded-xl p-3.5 border border-white/10 space-y-2"></div>
+              </div>
+
+              <!-- VIEW C: BAG / TOOLS HUB (Moves, TMs, Checklist, Abilities, Comparator, Calculator, Locations) -->
+              <div id="rightView-bag" class="hidden flex-1 min-h-0 flex flex-col">
+                <!-- Sub-navigation Tabs -->
+                <div class="px-3 pt-3 pb-2 border-b border-white/10 flex items-center gap-1.5 overflow-x-auto shrink-0">
+                  <button onclick="switchBagTab('checklist')" id="bagTab-checklist" class="bag-tab px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap bg-dexGold text-black">捕捉清單</button>
+                  <button onclick="switchBagTab('moves')" id="bagTab-moves" class="bag-tab px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap bg-white/8 text-slate-300 hover:bg-white/15">招式圖鑑</button>
+                  <button onclick="switchBagTab('tms')" id="bagTab-tms" class="bag-tab px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap bg-white/8 text-slate-300 hover:bg-white/15">學習器 TM</button>
+                  <button onclick="switchBagTab('abilities')" id="bagTab-abilities" class="bag-tab px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap bg-white/8 text-slate-300 hover:bg-white/15">特性百科</button>
+                  <button onclick="switchBagTab('comparator')" id="bagTab-comparator" class="bag-tab px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap bg-white/8 text-slate-300 hover:bg-white/15">比較器</button>
+                  <button onclick="switchBagTab('calculator')" id="bagTab-calculator" class="bag-tab px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap bg-white/8 text-slate-300 hover:bg-white/15">能力計算</button>
+                  <button onclick="switchBagTab('locations')" id="bagTab-locations" class="bag-tab px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap bg-white/8 text-slate-300 hover:bg-white/15">探索地點</button>
+                </div>
+                <div id="bagTabContent" class="flex-1 min-h-0 hw-scroll p-3.5"></div>
+              </div>
+
+              <!-- VIEW D: SETTINGS & HARDWARE CONTROL SCREEN -->
+              <div id="rightView-settings" class="hidden flex-1 min-h-0 hw-scroll p-4 space-y-4">
+                <h2 class="text-base sm:text-lg font-black text-white border-b border-white/10 pb-2.5 flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-dexGold"></span>
+                  機體設定與資料庫管理 (SETTINGS)
+                </h2>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div class="bg-[#1D2229] rounded-xl p-3.5 border border-white/10 space-y-2">
+                    <div class="text-xs font-bold text-slate-400">圖鑑範圍模式</div>
+                    <div class="flex gap-2">
+                      <button onclick="setGameMode(false)" class="flex-1 py-2 rounded-lg text-xs font-bold border transition" id="setModeAll">全部 1,025 隻</button>
+                      <button onclick="setGameMode(true)" class="flex-1 py-2 rounded-lg text-xs font-bold border transition" id="setModeZA">傳說 Z-A 精選</button>
+                    </div>
+                  </div>
+
+                  <div class="bg-[#1D2229] rounded-xl p-3.5 border border-white/10 space-y-2">
+                    <div class="text-xs font-bold text-slate-400">形態圖鑑切換</div>
+                    <div class="flex gap-2">
+                      <button onclick="setFormsMode(false)" class="flex-1 py-2 rounded-lg text-xs font-bold border transition" id="setFormsOff">一般全國圖鑑</button>
+                      <button onclick="setFormsMode(true)" class="flex-1 py-2 rounded-lg text-xs font-bold border transition" id="setFormsOn">特殊/超級形態</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="bg-[#1D2229] rounded-xl p-4 border border-white/10 space-y-3">
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <div class="text-sm font-bold text-white">快速跳轉世代</div>
+                      <div class="text-[11px] text-slate-400">篩選特定世代寶可夢於左側圖鑑格</div>
+                    </div>
+                    <select id="settingsGenJump" onchange="quickFilterGen(this.value)" class="bg-[#15171B] text-white text-xs font-bold px-3 py-2 rounded-lg border border-white/15 outline-none">
+                      <option value="all">全部世代 (1-9)</option>
+                      <option value="1">第一世代 (關都)</option>
+                      <option value="2">第二世代 (城都)</option>
+                      <option value="3">第三世代 (豐緣)</option>
+                      <option value="4">第四世代 (神奧)</option>
+                      <option value="5">第五世代 (合眾)</option>
+                      <option value="6">第六世代 (卡洛斯)</option>
+                      <option value="7">第七世代 (阿羅拉)</option>
+                      <option value="8">第八世代 (伽勒爾)</option>
+                      <option value="9">第九世代 (帕底亞)</option>
+                    </select>
+                  </div>
+
+                  <div class="pt-3 border-t border-white/10 flex flex-wrap gap-2">
+                    <button onclick="openFilterModal()" class="px-3.5 py-2 rounded-lg bg-dexGold text-black text-xs font-extrabold">開啟進階排序與篩選</button>
+                    <button onclick="forceRefreshData()" class="px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-bold">重新從 PokéAPI 同步</button>
+                  </div>
+                </div>
+
+                <div class="bg-[#1D2229] rounded-xl p-4 border border-white/10 text-xs text-slate-400 space-y-1.5 font-mono">
+                  <div class="text-white font-bold font-sans text-sm">硬體系統資訊</div>
+                  <div>MODEL: MARCO POKÉDEX DUO (SKEUOMORPHIC HW-01)</div>
+                  <div>PALETTE: #C82828 / #F2F3F5 / #D9A132 / #00FF88 / #15171B</div>
+                  <div id="settingsDbStats">DATABASE: LOADING...</div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- BOTTOM TACTICAL DOCK (底座硬體導航 — 5 Buttons matching design) -->
+            <nav class="shrink-0 grid grid-cols-5 gap-2 pt-0.5">
+              <button id="dock-index" onclick="switchDock('index')" class="dock-btn dock-active py-1.5 sm:py-2 flex flex-col items-center justify-center gap-0.5">
+                <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                <span class="text-[11px] font-extrabold leading-none">圖鑑</span>
+                <span class="text-[8px] font-mono font-bold opacity-75 leading-none">INDEX</span>
+              </button>
+
+              <button id="dock-scan" onclick="switchDock('scan')" class="dock-btn py-1.5 sm:py-2 flex flex-col items-center justify-center gap-0.5">
+                <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg>
+                <span class="text-[11px] font-extrabold leading-none">AR掃描</span>
+                <span class="text-[8px] font-mono font-bold opacity-75 leading-none">SCAN</span>
+              </button>
+
+              <button id="dock-team" onclick="switchDock('team')" class="dock-btn py-1.5 sm:py-2 flex flex-col items-center justify-center gap-0.5">
+                <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span class="text-[11px] font-extrabold leading-none">隊伍</span>
+                <span class="text-[8px] font-mono font-bold opacity-75 leading-none">TEAM</span>
+              </button>
+
+              <button id="dock-bag" onclick="switchDock('bag')" class="dock-btn py-1.5 sm:py-2 flex flex-col items-center justify-center gap-0.5">
+                <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                <span class="text-[11px] font-extrabold leading-none">背包</span>
+                <span class="text-[8px] font-mono font-bold opacity-75 leading-none">BAG</span>
+              </button>
+
+              <button id="dock-settings" onclick="switchDock('settings')" class="dock-btn py-1.5 sm:py-2 flex flex-col items-center justify-center gap-0.5">
+                <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                <span class="text-[11px] font-extrabold leading-none">設定</span>
+                <span class="text-[8px] font-mono font-bold opacity-75 leading-none">SETTINGS</span>
+              </button>
+            </nav>
+
+          </section>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       SORT & FILTER MODAL
+       ========================================================= -->
+  <div id="filterModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="w-full max-w-[480px] max-h-[88dvh] bg-[#191D24] border-2 border-slate-600 rounded-[24px] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-3.5 bg-dexRed border-b-2 border-black/40 flex items-center justify-between">
+        <h3 class="text-base font-black text-white tracking-wide">排序與篩選條件</h3>
+        <button onclick="closeFilterModal()" class="w-8 h-8 rounded-full bg-black/30 hover:bg-black/50 text-white font-bold flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="p-4 overflow-y-auto space-y-3.5 flex-1 text-sm">
+        <div class="bg-[#12151A] rounded-xl p-3 border border-white/10 flex items-center justify-between">
+          <span class="text-slate-300 font-bold">排序依據</span>
+          <select id="filterSortBy" class="bg-[#232933] text-white text-xs font-bold px-3 py-1.5 rounded-lg border border-white/10 outline-none">
+            <option value="id-asc">全國圖鑑 (由小到大)</option>
+            <option value="id-desc">全國圖鑑 (由大到小)</option>
+            <option value="bst-desc">種族值總和 (高到低)</option>
+            <option value="hp-desc">HP (高到低)</option>
+            <option value="atk-desc">攻擊 (高到低)</option>
+            <option value="def-desc">防禦 (高到低)</option>
+            <option value="spa-desc">特攻 (高到低)</option>
+            <option value="spd-desc">特防 (高到低)</option>
+            <option value="spe-desc">速度 (高到低)</option>
+          </select>
+        </div>
+
+        <div class="bg-[#12151A] rounded-xl divide-y divide-white/8 border border-white/10">
+          <div class="p-3 flex items-center justify-between">
+            <span class="text-slate-300 font-bold">捕捉狀態</span>
+            <select id="filterCaught" class="bg-[#232933] text-white text-xs font-bold px-3 py-1.5 rounded-lg outline-none">
+              <option value="all">全部顯示</option>
+              <option value="caught">僅已捕捉</option>
+              <option value="uncaught">僅未捕捉</option>
+            </select>
+          </div>
+          <div class="p-3 flex items-center justify-between">
+            <span class="text-slate-300 font-bold">屬性 1</span>
+            <select id="filterType1" class="bg-[#232933] text-white text-xs font-bold px-3 py-1.5 rounded-lg outline-none"></select>
+          </div>
+          <div class="p-3 flex items-center justify-between">
+            <span class="text-slate-300 font-bold">屬性 2</span>
+            <select id="filterType2" class="bg-[#232933] text-white text-xs font-bold px-3 py-1.5 rounded-lg outline-none"></select>
+          </div>
+          <div class="p-3 flex items-center justify-between">
+            <span class="text-slate-300 font-bold">世代</span>
+            <select id="filterGen" class="bg-[#232933] text-white text-xs font-bold px-3 py-1.5 rounded-lg outline-none">
+              <option value="all">全部世代</option>
+              <option value="1">第一世代</option>
+              <option value="2">第二世代</option>
+              <option value="3">第三世代</option>
+              <option value="4">第四世代</option>
+              <option value="5">第五世代</option>
+              <option value="6">第六世代</option>
+              <option value="7">第七世代</option>
+              <option value="8">第八世代</option>
+              <option value="9">第九世代</option>
+            </select>
+          </div>
+          <div class="p-3 flex items-center justify-between">
+            <span class="text-slate-300 font-bold">蛋群</span>
+            <select id="filterEgg" class="bg-[#232933] text-white text-xs font-bold px-3 py-1.5 rounded-lg outline-none"></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 border-t border-white/10 bg-[#12151A] flex gap-2.5">
+        <button onclick="resetFilters()" class="flex-1 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-white">重設條件</button>
+        <button onclick="applyFilters()" class="flex-1 py-2.5 rounded-xl bg-dexGold hover:bg-amber-400 text-xs font-black text-black">套用篩選</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastEl" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] px-4 py-2 rounded-full bg-[#15171B]/95 border border-dexGold/60 text-white text-xs font-bold shadow-2xl opacity-0 pointer-events-none transition-all duration-200 translate-y-2"></div>
+
+  <!-- =========================================================
+       APPLICATION JAVASCRIPT
+       ========================================================= -->
+  <script>
+    /* =========================================================
+       1. CONSTANTS, DICTIONARIES & CURATED DATA
+       ========================================================= */
+    const TYPE_META = {
+      normal:   { zh: '一般', en: 'NORMAL',   color: '#9fa19f' },
+      fire:     { zh: '火',   en: 'FIRE',     color: '#d93829' },
+      water:    { zh: '水',   en: 'WATER',    color: '#2980ef' },
+      electric: { zh: '電',   en: 'ELECTRIC', color: '#e6b400' },
+      grass:    { zh: '草',   en: 'GRASS',    color: '#3fa129' },
+      ice:      { zh: '冰',   en: 'ICE',      color: '#38bdf8' },
+      fighting: { zh: '格鬥', en: 'FIGHTING', color: '#e67300' },
+      poison:   { zh: '毒',   en: 'POISON',   color: '#9141cb' },
+      ground:   { zh: '地面', en: 'GROUND',   color: '#915121' },
+      flying:   { zh: '飛行', en: 'FLYING',   color: '#5b9bd5' },
+      psychic:  { zh: '超能力', en: 'PSYCHIC', color: '#ef4179' },
+      bug:      { zh: '蟲',   en: 'BUG',      color: '#91a119' },
+      rock:     { zh: '岩石', en: 'ROCK',     color: '#afa981' },
+      ghost:    { zh: '幽靈', en: 'GHOST',    color: '#704170' },
+      dragon:   { zh: '龍',   en: 'DRAGON',   color: '#5060e1' },
+      dark:     { zh: '惡',   en: 'DARK',     color: '#5c4b4c' },
+      steel:    { zh: '鋼',   en: 'STEEL',    color: '#60a1b8' },
+      fairy:    { zh: '妖精', en: 'FAIRY',    color: '#e066e0' },
+    };
+
+    const TYPE_SIGNATURE_MOVES = {
+      fire:     ['噴射火焰', '大字爆炎', '熱風', '閃焰衝鋒'],
+      water:    ['衝浪', '水炮', '水流噴射', '沸水'],
+      grass:    ['能量球', '日光束', '葉刃', '飛葉風暴'],
+      electric: ['十萬伏特', '打雷', '伏特替換', '電磁波'],
+      flying:   ['空氣斬', '勇鳥猛攻', '暴風', '羽棲'],
+      dragon:   ['龍之爪', '流星群', '逆鱗', '龍之波動'],
+      psychic:  ['精神強念', '精神衝擊', '冥想', '預知未來'],
+      ghost:    ['暗影球', '暗影爪', '禍不單行', '同命'],
+      dark:     ['惡之波動', '咬碎', '突襲', '拍落'],
+      steel:    ['加農光炮', '鐵頭', '子彈拳', '彗星拳'],
+      fairy:    ['月亮之力', '魔法閃耀', '嬉鬧', '吸取之吻'],
+      fighting: ['近身戰', '波導彈', '吸收拳', '真氣彈'],
+      ground:   ['地震', '大地之力', '十萬馬力', '尖石攻擊'],
+      rock:     ['岩崩', '尖石攻擊', '力量寶石', '隱形岩'],
+      ice:      ['急凍光線', '暴風雪', '冷凍乾燥', '冰礫'],
+      poison:   ['污泥炸彈', '毒擊', '劇毒', '污泥波'],
+      bug:      ['蟲鳴', '急速折返', '十字剪', '蝶舞'],
+      normal:   ['神速', '破壞光線', '劍舞', '守住'],
+    };
+
+    const EGG_GROUP_ZH = {
+      monster: '怪獸', water1: '水中1', bug: '蟲', flying: '飛行',
+      ground: '陸上', fairy: '妖精', plant: '植物', humanshape: '人形',
+      water3: '水中3', mineral: '礦物', indeterminate: '不定形',
+      water2: '水中2', ditto: '百變怪', dragon: '龍', 'no-eggs': '未發現'
+    };
+
+    const GEN_NAMES = {
+      1: '第一世代', 2: '第二世代', 3: '第三世代',
+      4: '第四世代', 5: '第五世代', 6: '第六世代',
+      7: '第七世代', 8: '第八世代', 9: '第九世代'
+    };
+
+    const TYPE_CHART = {
+      normal:   { rock:0.5, ghost:0, steel:0.5 },
+      fire:     { fire:0.5, water:0.5, grass:2, ice:2, bug:2, rock:0.5, dragon:0.5, steel:2 },
+      water:    { fire:2, water:0.5, grass:0.5, ground:2, rock:2, dragon:0.5 },
+      electric: { water:2, electric:0.5, grass:0.5, ground:0, flying:2, dragon:0.5 },
+      grass:    { fire:0.5, water:2, grass:0.5, poison:0.5, ground:2, flying:0.5, bug:0.5, rock:2, dragon:0.5, steel:0.5 },
+      ice:      { fire:0.5, water:0.5, grass:2, ice:0.5, ground:2, flying:2, dragon:2, steel:0.5 },
+      fighting: { normal:2, ice:2, poison:0.5, flying:0.5, psychic:0.5, bug:0.5, rock:2, ghost:0, dark:2, steel:2, fairy:0.5 },
+      poison:   { grass:2, poison:0.5, ground:0.5, rock:0.5, ghost:0.5, steel:0, fairy:2 },
+      ground:   { fire:2, electric:2, grass:0.5, poison:2, flying:0, bug:0.5, rock:2, steel:2 },
+      flying:   { electric:0.5, grass:2, fighting:2, bug:2, rock:0.5, steel:0.5 },
+      psychic:  { fighting:2, poison:2, psychic:0.5, dark:0, steel:0.5 },
+      bug:      { fire:0.5, grass:2, fighting:0.5, poison:0.5, flying:0.5, psychic:2, ghost:0.5, dark:2, steel:0.5, fairy:0.5 },
+      rock:     { fire:2, ice:2, fighting:0.5, ground:0.5, flying:2, bug:2, steel:0.5 },
+      ghost:    { normal:0, psychic:2, ghost:2, dark:0.5 },
+      dragon:   { dragon:2, steel:0.5, fairy:0 },
+      dark:     { fighting:0.5, psychic:2, ghost:2, dark:0.5, fairy:0.5 },
+      steel:    { fire:0.5, water:0.5, electric:0.5, ice:2, rock:2, steel:0.5, fairy:2 },
+      fairy:    { fire:0.5, fighting:2, poison:0.5, dragon:2, dark:2, steel:0.5 },
+    };
+
+    const NATURES = [
+      { zh: '勤奮 (無修正)', up: null, down: null },
+      { zh: '固執 (+攻 -特攻)', up: 'atk', down: 'spa' },
+      { zh: '爽朗 (+速 -特攻)', up: 'spe', down: 'spa' },
+      { zh: '內斂 (+特攻 -攻)', up: 'spa', down: 'atk' },
+      { zh: '膽小 (+速 -攻)', up: 'spe', down: 'atk' },
+      { zh: '大膽 (+防 -攻)', up: 'def', down: 'atk' },
+      { zh: '淘氣 (+防 -特攻)', up: 'def', down: 'spa' },
+      { zh: '溫和 (+特防 -攻)', up: 'spd', down: 'atk' },
+      { zh: '慎重 (+特防 -特攻)', up: 'spd', down: 'spa' },
+    ];
+
+    const ZA_FEATURED_IDS = new Set([
+      1,2,3,4,5,6,7,8,9,13,14,15,16,17,18,25,26,35,36,63,64,65,92,93,94,115,123,127,130,133,134,135,136,142,149,150,
+      152,153,154,158,159,160,179,180,181,212,214,229,246,247,248,252,253,254,255,256,257,258,259,260,280,281,282,302,303,306,334,354,359,373,376,
+      443,444,445,447,448,460,475,498,499,500,531,650,651,652,653,654,655,656,657,658,661,662,663,667,668,669,670,671,676,679,680,681,686,687,700,701,704,705,706,714,715,716,717,718,719
+    ]);
+
+    const CURATED_MOVES = [
+      { name: '噴射火焰', en: 'Flamethrower', type: 'fire', cat: '特殊', power: 90, acc: 100, pp: 15, desc: '向對手發射烈焰進行攻擊。有時會讓對手陷入灼傷狀態。' },
+      { name: '十萬伏特', en: 'Thunderbolt', type: 'electric', cat: '特殊', power: 90, acc: 100, pp: 15, desc: '向對手發出強力電流進行攻擊。有時會讓對手陷入麻痺狀態。' },
+      { name: '急凍光線', en: 'Ice Beam', type: 'ice', cat: '特殊', power: 90, acc: 100, pp: 10, desc: '向對手發射冰凍光束進行攻擊。有時會讓對手陷入冰凍狀態。' },
+      { name: '地震', en: 'Earthquake', type: 'ground', cat: '物理', power: 100, acc: 100, pp: 10, desc: '利用地震的衝擊，攻擊自己周圍所有的寶可夢。' },
+      { name: '暗影球', en: 'Shadow Ball', type: 'ghost', cat: '特殊', power: 80, acc: 100, pp: 15, desc: '投擲一團黑影進行攻擊。有時會降低對手的特防。' },
+      { name: '近身戰', en: 'Close Combat', type: 'fighting', cat: '物理', power: 120, acc: 100, pp: 5, desc: '放棄守護，向對手懷裡突擊。自己的防禦和特防會降低。' },
+      { name: '月亮之力', en: 'Moonblast', type: 'fairy', cat: '特殊', power: 95, acc: 100, pp: 15, desc: '借用月亮的力量攻擊對手。有時會降低對手的特攻。' },
+      { name: '流星群', en: 'Draco Meteor', type: 'dragon', cat: '特殊', power: 130, acc: 90, pp: 5, desc: '從天空中向對手落下隕石。使用後自己的特攻會大幅降低。' },
+      { name: '空氣斬', en: 'Air Slash', type: 'flying', cat: '特殊', power: 75, acc: 95, pp: 15, desc: '用連天空也能劈開的空氣之刃進行攻擊。有時會使對手畏縮。' },
+      { name: '龍之爪', en: 'Dragon Claw', type: 'dragon', cat: '物理', power: 80, acc: 100, pp: 15, desc: '用尖銳的巨爪劈開對手進行攻擊。' },
+      { name: '熱風', en: 'Heat Wave', type: 'fire', cat: '特殊', power: 95, acc: 90, pp: 10, desc: '將灼熱的氣息吹向對手進行攻擊。有時會讓對手陷入灼傷狀態。' },
+      { name: '衝浪', en: 'Surf', type: 'water', cat: '特殊', power: 90, acc: 100, pp: 15, desc: '利用大浪攻擊自己周圍所有的寶可夢。' },
+    ];
+
+    const CURATED_TMS = [
+      { code: 'TM007', name: '守住', type: 'normal', cat: '變化', power: '—', location: '密阿雷市 / 圓慶商店' },
+      { code: 'TM060', name: '急速折返', type: 'bug', cat: '物理', power: 70, location: '卡洛斯 11號道路 / 招式機台' },
+      { code: 'TM088', name: '劍舞', type: 'normal', cat: '變化', power: '—', location: '密阿雷道館獎勵 / 招式機台' },
+      { code: 'TM114', name: '暗影球', type: 'ghost', cat: '特殊', power: 80, location: '終結洞窟 / 招式機台' },
+      { code: 'TM123', name: '衝浪', type: 'water', cat: '特殊', power: 90, location: '娑羅市海灣 / 招式機台' },
+      { code: 'TM125', name: '噴射火焰', type: 'fire', cat: '特殊', power: 90, location: '冠軍之路 / 招式機台' },
+      { code: 'TM126', name: '十萬伏特', type: 'electric', cat: '特殊', power: 90, location: '密阿雷塔 / 招式機台' },
+      { code: 'TM135', name: '急凍光線', type: 'ice', cat: '特殊', power: 90, location: '映雪市 / 招式機台' },
+      { code: 'TM149', name: '地震', type: 'ground', cat: '物理', power: 100, location: '22號道路 / 招式機台' },
+      { code: 'TM167', name: '近身戰', type: 'fighting', cat: '物理', power: 120, location: '大鍋湖 / 招式機台' },
+      { code: 'TM169', name: '流星群', type: 'dragon', cat: '特殊', power: 130, location: '帕底亞巨坑 / 招式機台' },
+    ];
+
+    const CURATED_ABILITIES = [
+      { name: '猛火', en: 'Blaze', desc: 'HP減少的時候，火屬性的招式威力會提高。' },
+      { name: '太陽之力', en: 'Solar Power', desc: '晴朗天氣時，特攻會提高，但每回合HP會減少。' },
+      { name: '威嚇', en: 'Intimidate', desc: '出場時威嚇對手，讓其退縮，降低對手的攻擊。' },
+      { name: '飄浮', en: 'Levitate', desc: '從地面浮起，從而不會受到地面屬性招式的攻擊。' },
+      { name: '變幻自如', en: 'Protean', desc: '變為與自己使出的招式相同的屬性（每次出場觸發一次）。' },
+      { name: '大力士', en: 'Huge Power', desc: '物理攻擊的威力會變為２倍。' },
+      { name: '多重鱗片', en: 'Multiscale', desc: 'HP全滿時，受到的傷害會減半。' },
+      { name: '黃金之軀', en: 'Good as Gold', desc: '不會受到對手的變化招式影響。' },
+    ];
+
+    const CURATED_LOCATIONS = [
+      { name: '密阿雷市 (Lumiose City)', region: '卡洛斯 / 寶可夢傳說 Z-A', desc: '以稜鏡塔為中心的都市再開發計畫核心，野生特區與超級進化能量匯聚之地。', featured: [6, 658, 448, 282, 718, 25] },
+      { name: '帕底亞巨坑 (第零區)', region: '帕底亞地區', desc: '太晶化能量的源頭，棲息著來自古代與未來的悖謬寶可夢。', featured: [987, 991, 1005, 1006, 1007, 1008] },
+      { name: '關都・華藍洞窟', region: '關都地區', desc: '只有冠軍級訓練家才能踏入的神秘洞窟，傳說中的超夢沉睡於最深處。', featured: [150, 149, 130, 94, 65, 25] },
+      { name: '豐緣・天空之柱', region: '豐緣地區', desc: '直衝雲霄的古老石塔，守護臭氧層的烈空坐棲息於塔頂。', featured: [384, 373, 376, 334, 359] },
+    ];
+
+    /* =========================================================
+       2. GLOBAL APPLICATION STATE
+       ========================================================= */
+    const STORAGE_KEYS = {
+      CACHE_V1:     'prodex_all_pokemon_cache_v2',
+      CAUGHT:       'prodex_caught_ids_v1',
+      TEAM:         'prodex_team_ids_v1',
+      VISUAL_INDEX: 'prodex_visual_index_v2',
+    };
+
+    const state = {
+      allPokemon: [],
+      formPokemon: [],
+      pokemonById: new Map(),
+      filteredList: [],
+      selectedId: 6, // Default Charizard (#0006) matching the design blueprint!
+      shinyActive: false,
+      activeDock: 'index', // 'index' | 'scan' | 'team' | 'bag' | 'settings'
+      activeBagTab: 'checklist',
+      dexTab: 'normal', // 'normal' | 'forms'
+      zaOnly: false,
+      searchQuery: '',
+      caughtSet: new Set(JSON.parse(localStorage.getItem(STORAGE_KEYS.CAUGHT) || '[]')),
+      teamIds: JSON.parse(localStorage.getItem(STORAGE_KEYS.TEAM) || '[]'),
+      filters: {
+        sortBy: 'id-asc',
+        caught: 'all',
+        type1: 'all',
+        type2: 'all',
+        gen: 'all',
+        egg: 'all',
+      },
+      detailCache: new Map(),
+      calcIvs: [31,31,31,31,31,31],
+      calcEvs: [0,252,0,0,4,252],
+    };
+
+    /* =========================================================
+       3. IMAGE & FORMAT HELPERS
+       ========================================================= */
+    function getSpriteUrl(id) {
+      return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`;
+    }
+
+    function getArtworkUrl(id, isShiny = false) {
+      return isShiny
+        ? `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/${id}.png`
+        : `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
+    }
+
+    function handleImgError(img, id) {
+      const step = parseInt(img.dataset.errStep || '0', 10);
+      if (step === 0) {
+        img.dataset.errStep = '1';
+        img.src = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
+      } else if (step === 1) {
+        img.dataset.errStep = '2';
+        img.src = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/${id}.png`;
+      } else {
+        img.onerror = null;
+        img.src = `https://placehold.co/96x96/15171B/ffffff?text=%23${id}`;
+      }
+    }
+
+    function formatDexNum(id) {
+      return '#' + String(id).padStart(4, '0');
+    }
+
+    function formatFormLabel(slug, baseZh) {
+      if (!slug) return baseZh;
+      const lower = slug.toLowerCase();
+      if (lower.includes('-mega-x')) return `超級${baseZh} X`;
+      if (lower.includes('-mega-y')) return `超級${baseZh} Y`;
+      if (lower.includes('-mega'))   return `超級${baseZh}`;
+      if (lower.includes('-gmax'))   return `超極巨化${baseZh}`;
+      if (lower.includes('-alola'))  return `阿羅拉 ${baseZh}`;
+      if (lower.includes('-galar'))  return `伽勒爾 ${baseZh}`;
+      if (lower.includes('-hisui'))  return `洗翠 ${baseZh}`;
+      if (lower.includes('-paldea')) return `帕底亞 ${baseZh}`;
+      if (lower.includes('-primal')) return `原始${baseZh}`;
+      const suffix = slug.split('-').slice(1).join(' ');
+      return suffix ? `${baseZh} (${suffix})` : baseZh;
+    }
+
+    function renderTypeChip(typeKey, showEn = true) {
+      const meta = TYPE_META[typeKey] || { zh: typeKey, en: typeKey.toUpperCase(), color: '#64748b' };
+      return `
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-[5px] text-[10px] font-extrabold text-white shadow-sm border border-white/20" style="background:${meta.color}">
+          <span>${meta.zh}</span>
+          ${showEn ? `<span class="font-mono text-[9px] opacity-90">${meta.en}</span>` : ''}
+        </span>
+      `;
+    }
+
+    /* =========================================================
+       4. ONLINE DATA LOADER (PokéAPI GraphQL v1beta2 -> v1beta -> REST)
+       ========================================================= */
+    async function loadAllPokemonData(force = false) {
+      const loadingEl = document.getElementById('dexLoading');
+      const gridScroll = document.getElementById('dexGridScroll');
+      const progressText = document.getElementById('loadingProgressText');
+
+      if (!force) {
+        try {
+          const cached = localStorage.getItem(STORAGE_KEYS.CACHE_V1);
+          if (cached) {
+            const parsed = JSON.parse(cached);
+            if (Array.isArray(parsed.base) && parsed.base.length >= 1000) {
+              hydrateDataset(parsed.base, parsed.forms || []);
+              return;
+            }
+          }
+        } catch (e) {}
+      }
+
+      loadingEl.classList.remove('hidden');
+      gridScroll.classList.add('hidden');
+      progressText.textContent = '連線 PokéAPI 取得 1,025 隻繁中圖鑑...';
+
+      // Attempt 1: GraphQL v1beta2
+      try {
+        const gqlV2 = `
+          query {
+            pokemonspecies(order_by: {id: asc}, where: {id: {_lte: 1025}}) {
+              id
+              name
+              generation_id
+              pokemonspeciesnames(where: {language_id: {_in: [4, 12, 9]}}) { language_id name }
+              pokemonegggroups { egggroup { name } }
+              pokemons(order_by: {id: asc}) {
+                id name is_default height weight
+                pokemontypes(order_by: {slot: asc}) { type { name } }
+                pokemonstats(order_by: {stat_id: asc}) { base_stat }
+              }
+            }
+          }
+        `;
+        const res = await fetch('https://graphql.pokeapi.co/v1beta2', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query: gqlV2 })
+        });
+        if (res.ok) {
+          const json = await res.json();
+          if (json.data?.pokemonspecies?.length > 900) {
+            processGraphQLData(json.data.pokemonspecies, 'v2');
+            return;
+          }
+        }
+      } catch (e) {}
+
+      // Attempt 2: GraphQL v1beta
+      try {
+        progressText.textContent = '切換備用高速節點 (v1beta)...';
+        const gqlV1 = `
+          query {
+            pokemon_v2_pokemonspecies(order_by: {id: asc}, where: {id: {_lte: 1025}}) {
+              id
+              name
+              generation_id
+              pokemon_v2_pokemonspeciesnames(where: {language_id: {_in: [4, 12, 9]}}) { language_id name }
+              pokemon_v2_pokemonegggroups { pokemon_v2_egggroup { name } }
+              pokemon_v2_pokemons(order_by: {id: asc}) {
+                id name is_default height weight
+                pokemon_v2_pokemontypes(order_by: {slot: asc}) { pokemon_v2_type { name } }
+                pokemon_v2_pokemonstats(order_by: {stat_id: asc}) { base_stat }
+              }
+            }
+          }
+        `;
+        const res = await fetch('https://beta.pokeapi.co/graphql/v1beta', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query: gqlV1 })
+        });
+        if (res.ok) {
+          const json = await res.json();
+          if (json.data?.pokemon_v2_pokemonspecies?.length > 900) {
+            processGraphQLData(json.data.pokemon_v2_pokemonspecies, 'v1');
+            return;
+          }
+        }
+      } catch (e) {}
+
+      // Attempt 3: REST Fallback
+      try {
+        const res = await fetch('https://pokeapi.co/api/v2/pokemon?limit=1025');
+        const json = await res.json();
+        const baseList = json.results.map((item, idx) => {
+          const id = idx + 1;
+          const gen = id <= 151 ? 1 : id <= 251 ? 2 : id <= 386 ? 3 : id <= 493 ? 4 : id <= 649 ? 5 : id <= 721 ? 6 : id <= 809 ? 7 : id <= 905 ? 8 : 9;
+          const cap = item.name.charAt(0).toUpperCase() + item.name.slice(1);
+          return {
+            id, speciesId: id, slug: item.name, zh: cap, en: cap,
+            gen, types: ['normal'], eggs: [], stats: [70,70,70,70,70,70], bst: 420, height: 10, weight: 100, isForm: false
+          };
+        });
+        hydrateDataset(baseList, []);
+      } catch (e) {
+        progressText.textContent = '無法連線至 PokéAPI，請檢查網路後重試。';
+      }
+    }
+
+    function processGraphQLData(speciesList, version) {
+      const baseArr = [];
+      const formArr = [];
+
+      for (const sp of speciesList) {
+        const namesArr = version === 'v2' ? sp.pokemonspeciesnames : sp.pokemon_v2_pokemonspeciesnames;
+        const zhHant = namesArr?.find(n => n.language_id === 4)?.name;
+        const zhHans = namesArr?.find(n => n.language_id === 12)?.name;
+        const enName = namesArr?.find(n => n.language_id === 9)?.name || (sp.name.charAt(0).toUpperCase() + sp.name.slice(1));
+        const displayZh = zhHant || zhHans || enName;
+
+        const eggsRaw = version === 'v2' ? sp.pokemonegggroups : sp.pokemon_v2_pokemonegggroups;
+        const eggs = (eggsRaw || []).map(e => version === 'v2' ? e.egggroup?.name : e.pokemon_v2_egggroup?.name).filter(Boolean);
+
+        const forms = version === 'v2' ? sp.pokemons : sp.pokemon_v2_pokemons;
+        if (!forms || !forms.length) continue;
+
+        for (const p of forms) {
+          const typesRaw = version === 'v2' ? p.pokemontypes : p.pokemon_v2_pokemontypes;
+          const types = (typesRaw || []).map(t => version === 'v2' ? t.type?.name : t.pokemon_v2_type?.name).filter(Boolean);
+          const statsRaw = version === 'v2' ? p.pokemonstats : p.pokemon_v2_pokemonstats;
+          const stats = (statsRaw || []).map(s => s.base_stat);
+          while (stats.length < 6) stats.push(50);
+          const bst = stats.reduce((a, b) => a + b, 0);
+
+          const entry = {
+            id: p.id, speciesId: sp.id, slug: p.name,
+            zh: p.is_default ? displayZh : formatFormLabel(p.name, displayZh),
+            en: enName, gen: sp.generation_id || 1,
+            types: types.length ? types : ['normal'],
+            eggs, stats, bst, height: p.height || 10, weight: p.weight || 100, isForm: !p.is_default
+          };
+
+          if (p.is_default) baseArr.push(entry);
+          else {
+            const s = p.name.toLowerCase();
+            if (!s.includes('-totem') && !s.includes('-cap') && !s.includes('-cosplay')) formArr.push(entry);
+          }
+        }
+      }
+
+      try {
+        localStorage.setItem(STORAGE_KEYS.CACHE_V1, JSON.stringify({ base: baseArr, forms: formArr }));
+      } catch (e) {}
+
+      hydrateDataset(baseArr, formArr);
+      showToast(`圖鑑資料庫同步完成：${baseArr.length} 隻寶可夢`);
+    }
+
+    function hydrateDataset(baseArr, formArr) {
+      state.allPokemon = baseArr;
+      state.formPokemon = formArr;
+      state.pokemonById.clear();
+      baseArr.forEach(p => state.pokemonById.set(p.id, p));
+      formArr.forEach(p => state.pokemonById.set(p.id, p));
+
+      document.getElementById('dexLoading').classList.add('hidden');
+      document.getElementById('dexGridScroll').classList.remove('hidden');
+
+      populateFilterSelects();
+      updateCaughtCounters();
+      renderLeftGrid();
+
+      // Default select #0006 Charizard (matching design blueprint) if present
+      const initialId = state.pokemonById.has(6) ? 6 : baseArr[0]?.id;
+      if (initialId) selectPokemon(initialId, false);
+
+      const dbStats = document.getElementById('settingsDbStats');
+      if (dbStats) dbStats.textContent = `DATABASE: ${baseArr.length} BASE + ${formArr.length} FORMS LOADED`;
+
+      setTimeout(() => startBackgroundVisualIndexing(), 600);
+    }
+
+    function forceRefreshData() {
+      const icon = document.getElementById('syncIcon');
+      icon.classList.add('animate-spin');
+      localStorage.removeItem(STORAGE_KEYS.CACHE_V1);
+      loadAllPokemonData(true).finally(() => setTimeout(() => icon.classList.remove('animate-spin'), 500));
+    }
+
+    /* =========================================================
+       5. LEFT PANE: 3-COLUMN HARDWARE POKÉDEX CARD GRID
+       ========================================================= */
+    function getFilteredPokemon() {
+      let list = state.dexTab === 'forms' ? [...state.formPokemon] : [...state.allPokemon];
+      if (state.zaOnly) list = list.filter(p => ZA_FEATURED_IDS.has(p.speciesId));
+
+      const q = state.searchQuery.trim().toLowerCase();
+      if (q) {
+        const numQ = q.replace(/^#/, '');
+        list = list.filter(p =>
+          p.zh.toLowerCase().includes(q) ||
+          p.en.toLowerCase().includes(q) ||
+          p.slug.toLowerCase().includes(q) ||
+          String(p.speciesId) === numQ ||
+          String(p.speciesId).padStart(4, '0').includes(numQ)
+        );
+      }
+
+      const f = state.filters;
+      if (f.caught === 'caught') list = list.filter(p => state.caughtSet.has(p.speciesId));
+      if (f.caught === 'uncaught') list = list.filter(p => !state.caughtSet.has(p.speciesId));
+      if (f.type1 !== 'all') list = list.filter(p => p.types.includes(f.type1));
+      if (f.type2 !== 'all') list = list.filter(p => p.types.includes(f.type2));
+      if (f.gen !== 'all') list = list.filter(p => String(p.gen) === String(f.gen));
+      if (f.egg !== 'all') list = list.filter(p => p.eggs.includes(f.egg));
+
+      const sortMap = {
+        'id-asc':   (a, b) => a.speciesId - b.speciesId || a.id - b.id,
+        'id-desc':  (a, b) => b.speciesId - a.speciesId || b.id - a.id,
+        'bst-desc': (a, b) => b.bst - a.bst || a.speciesId - b.speciesId,
+        'hp-desc':  (a, b) => b.stats[0] - a.stats[0],
+        'atk-desc': (a, b) => b.stats[1] - a.stats[1],
+        'def-desc': (a, b) => b.stats[2] - a.stats[2],
+        'spa-desc': (a, b) => b.stats[3] - a.stats[3],
+        'spd-desc': (a, b) => b.stats[4] - a.stats[4],
+        'spe-desc': (a, b) => b.stats[5] - a.stats[5],
+      };
+      list.sort(sortMap[f.sortBy] || sortMap['id-asc']);
+      state.filteredList = list;
+      return list;
+    }
+
+    function renderLeftGrid() {
+      const grid = document.getElementById('dexCardGrid');
+      const countEl = document.getElementById('leftResultCount');
+      const list = getFilteredPokemon();
+      updateActiveFilterChips();
+      countEl.textContent = `${list.length} ENTRIES`;
+
+      if (!list.length) {
+        grid.innerHTML = `
+          <div class="col-span-3 py-12 text-center space-y-2">
+            <p class="text-xs font-bold text-slate-300">找不到符合條件的寶可夢</p>
+            <button onclick="resetFilters(); clearSearch();" class="px-3 py-1.5 rounded-lg bg-dexGold text-black text-xs font-extrabold">重設篩選</button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = list.map(p => {
+        const isSelected = p.id === state.selectedId;
+        const isCaught = state.caughtSet.has(p.speciesId);
+        return `
+          <button
+            id="dex-card-${p.id}"
+            onclick="selectPokemon(${p.id}, true)"
+            class="dex-hw-card ${isSelected ? 'selected-card' : ''} p-1.5 flex flex-col items-center justify-between text-left focus:outline-none"
+          >
+            <!-- Top Row: #0006 + Green Battery/Caught Indicator -->
+            <div class="w-full flex items-center justify-between px-0.5">
+              <span class="text-[9px] font-mono font-bold ${isSelected ? 'text-dexGold' : 'text-slate-400'}">${formatDexNum(p.speciesId)}</span>
+              <span class="w-3 h-1.5 rounded-[2px] border ${isCaught ? 'border-dexNeon bg-dexNeon shadow-[0_0_5px_#00FF88]' : 'border-slate-500/70 bg-slate-700/60'}" title="${isCaught ? '已捕捉' : '未捕捉'}"></span>
+            </div>
+            <!-- Sprite -->
+            <img
+              src="${getSpriteUrl(p.id)}"
+              alt="${p.zh}"
+              loading="lazy"
+              onerror="handleImgError(this, ${p.id})"
+              class="w-14 h-14 sm:w-16 sm:h-16 object-contain drop-shadow-[0_3px_5px_rgba(0,0,0,0.6)] my-0.5"
+            />
+            <!-- Name -->
+            <div class="w-full text-center text-[11px] font-bold truncate ${isSelected ? 'text-amber-200' : 'text-slate-200'}">
+              ${p.zh}
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectPokemon(id, switchToDetailOnMobile = true) {
+      const p = state.pokemonById.get(id);
+      if (!p) return;
+
+      const prevCard = document.getElementById(`dex-card-${state.selectedId}`);
+      if (prevCard) prevCard.classList.remove('selected-card');
+
+      state.selectedId = id;
+      state.shinyActive = false;
+
+      const nextCard = document.getElementById(`dex-card-${id}`);
+      if (nextCard) nextCard.classList.add('selected-card');
+
+      if (state.activeDock !== 'index') {
+        switchDock('index', false);
+      }
+
+      renderRightDetailScreen(p);
+      fetchExtraSpeciesInfo(p.speciesId, p.id);
+
+      // On 5.4" outer cover screen (mobile), tapping a card opens its tactical detail view
+      if (switchToDetailOnMobile && window.innerWidth <= 880) {
+        document.getElementById('duoBody').dataset.mobileView = 'right';
+      }
+    }
+
+    function selectNextPokemon() {
+      if (!state.filteredList.length) return;
+      const idx = state.filteredList.findIndex(p => p.id === state.selectedId);
+      const next = state.filteredList[(idx + 1) % state.filteredList.length];
+      if (next) {
+        selectPokemon(next.id, false);
+        const card = document.getElementById(`dex-card-${next.id}`);
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    /* =========================================================
+       6. RIGHT PANE: TACTICAL DETAIL SCREEN (Radar, Segmented Bars, Evo, Synth)
+       ========================================================= */
+    function buildRadarSvg(stats) {
+      // Order clockwise from top: HP, ATK, SP.ATK, SPEED, SP.DEF, DEF
+      // Matching design labels: HP (top), ATK (top-right), SP.ATK (bot-right), SPEED (bot), SP.DEF (bot-left), SP.ATK/DEF (top-left)
+      const cx = 92, cy = 82, maxR = 54;
+      const orderedVals = [stats[0], stats[1], stats[2], stats[5], stats[4], stats[3]];
+      const labels = ['HP', 'ATK', 'DEF', 'SPEED', 'SP.DEF', 'SP.ATK'];
+      const angles = [-90, -30, 30, 90, 150, 210].map(d => (d * Math.PI) / 180);
+
+      const ringPolys = [0.33, 0.66, 1.0].map(scale => {
+        const pts = angles.map(a => `${(cx + Math.cos(a) * maxR * scale).toFixed(1)},${(cy + Math.sin(a) * maxR * scale).toFixed(1)}`).join(' ');
+        return `<polygon points="${pts}" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="1" />`;
+      }).join('');
+
+      const axisLines = angles.map(a =>
+        `<line x1="${cx}" y1="${cy}" x2="${(cx + Math.cos(a) * maxR).toFixed(1)}" y2="${(cy + Math.sin(a) * maxR).toFixed(1)}" stroke="rgba(148,163,184,0.2)" stroke-width="1" />`
+      ).join('');
+
+      const dataPts = orderedVals.map((v, i) => {
+        const r = Math.min(1, Math.max(0.14, v / 170)) * maxR;
+        return `${(cx + Math.cos(angles[i]) * r).toFixed(1)},${(cy + Math.sin(angles[i]) * r).toFixed(1)}`;
+      }).join(' ');
+
+      const labelEls = labels.map((lbl, i) => {
+        const lx = cx + Math.cos(angles[i]) * (maxR + 15);
+        const ly = cy + Math.sin(angles[i]) * (maxR + 13) + 3;
+        return `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" fill="#cbd5e1" font-size="8.5" font-family="JetBrains Mono, monospace" font-weight="700">${lbl}</text>`;
+      }).join('');
+
+      return `
+        <svg viewBox="0 0 184 166" class="w-full max-w-[195px] h-auto mx-auto">
+          ${ringPolys}
+          ${axisLines}
+          <polygon points="${dataPts}" fill="rgba(217, 161, 50, 0.34)" stroke="#D9A132" stroke-width="2" stroke-linejoin="round" />
+          ${orderedVals.map((v, i) => {
+            const r = Math.min(1, Math.max(0.14, v / 170)) * maxR;
+            return `<circle cx="${(cx + Math.cos(angles[i]) * r).toFixed(1)}" cy="${(cy + Math.sin(angles[i]) * r).toFixed(1)}" r="2.6" fill="#fde047" />`;
+          }).join('')}
+          ${labelEls}
+        </svg>
+      `;
+    }
+
+    function buildSegmentedBar(val, maxVal, color) {
+      const totalSegs = 12;
+      const filled = Math.max(1, Math.min(totalSegs, Math.round((val / maxVal) * totalSegs)));
+      let segs = '';
+      for (let i = 0; i < totalSegs; i++) {
+        segs += `<span class="stat-seg" style="${i < filled ? `background:${color}; box-shadow: 0 0 4px ${color}80;` : ''}"></span>`;
+      }
+      return `<div class="flex items-center gap-[2px] flex-1">${segs}</div>`;
+    }
+
+    function getSignatureMoves(types) {
+      const m1 = TYPE_SIGNATURE_MOVES[types[0]] || TYPE_SIGNATURE_MOVES.normal;
+      const m2 = types[1] ? (TYPE_SIGNATURE_MOVES[types[1]] || []) : [];
+      if (m2.length >= 2) return [m1[0], m2[0], m1[1], m2[1]];
+      return m1.slice(0, 4);
+    }
+
+    function renderRightDetailScreen(p) {
+      const container = document.getElementById('rightView-index');
+      const isCaught = state.caughtSet.has(p.speciesId);
+      const inTeam = state.teamIds.includes(p.id);
+      const cached = state.detailCache.get(p.speciesId);
+
+      const statRows = [
+        { label: 'HP',     val: p.stats[0], max: 180, color: '#00FF88' },
+        { label: 'ATK',    val: p.stats[1], max: 180, color: '#f97316' },
+        { label: 'DEF',    val: p.stats[2], max: 180, color: '#eab308' },
+        { label: 'SP.ATK', val: p.stats[3], max: 180, color: '#38bdf8' },
+        { label: 'SP.DEF', val: p.stats[4], max: 180, color: '#60a5fa' },
+        { label: 'SPEED',  val: p.stats[5], max: 180, color: '#f43f5e' },
+        { label: 'TOTAL',  val: p.bst,      max: 720, color: '#D9A132' },
+      ];
+
+      const moves = getSignatureMoves(p.types);
+      const waveHeights = [8, 14, 10, 22, 16, 26, 12, 20, 28, 14, 22, 18, 10, 24, 15, 9, 18, 12];
+
+      container.innerHTML = `
+        <!-- 1. TOP HEADER BAR INSIDE SCREEN: #0006 Name + Voice Synthesizer -->
+        <div class="flex items-start justify-between gap-2 border-b border-cyan-400/20 pb-2.5">
+          <div class="min-w-0">
+            <div class="flex items-baseline gap-2 flex-wrap">
+              <button onclick="backToMobileIndex()" class="md:hidden px-2 py-0.5 rounded bg-white/10 text-[10px] font-bold text-slate-200 mr-0.5">← 圖鑑</button>
+              <span class="text-base sm:text-lg font-mono font-extrabold text-sky-300">${formatDexNum(p.speciesId)}</span>
+              <h2 class="text-lg sm:text-xl font-black text-white tracking-wide truncate">${p.zh}</h2>
+              <span class="text-xs font-mono font-bold text-slate-400 uppercase truncate">${p.en}</span>
+            </div>
+            <div class="flex items-center gap-1.5 mt-1.5 flex-wrap">
+              ${p.types.map(t => renderTypeChip(t, true)).join('')}
+              <button onclick="toggleDetailShiny()" class="px-2 py-0.5 rounded-[5px] text-[10px] font-bold border transition ${state.shinyActive ? 'bg-amber-400 text-black border-amber-300' : 'bg-white/8 text-slate-300 border-white/15 hover:bg-white/15'}">
+                ✨ ${state.shinyActive ? '異色' : '一般'}
+              </button>
+              <button onclick="toggleCaught(${p.speciesId})" class="px-2 py-0.5 rounded-[5px] text-[10px] font-bold border transition ${isCaught ? 'bg-dexNeon/20 text-dexNeon border-dexNeon/60' : 'bg-white/8 text-slate-300 border-white/15 hover:bg-white/15'}">
+                ${isCaught ? '✓ 已捕捉' : '+ 捕捉'}
+              </button>
+              <button onclick="toggleTeamMember(${p.id})" class="px-2 py-0.5 rounded-[5px] text-[10px] font-bold border transition ${inTeam ? 'bg-dexGold text-black border-dexGold' : 'bg-white/8 text-slate-300 border-white/15 hover:bg-white/15'}">
+                ${inTeam ? '★ 隊伍中' : '+ 隊伍'}
+              </button>
+            </div>
+          </div>
+
+          <!-- Pokédex Voice Synthesizer (Play Cry + Animated Waveform) -->
+          <button onclick="playPokemonCry(${p.id})" title="播放寶可夢語音/叫聲" class="shrink-0 flex flex-col items-end group">
+            <div id="voiceWaveform" class="flex items-center gap-[2px] h-7 px-2 py-1 rounded-lg bg-black/45 border border-cyan-400/25 group-hover:border-dexNeon/60 transition">
+              ${waveHeights.map((h, i) => `<span class="wave-bar" style="height:${h}px; animation-delay:${(i * 0.04).toFixed(2)}s"></span>`).join('')}
+            </div>
+            <span class="text-[9px] font-mono text-slate-400 mt-0.5 group-hover:text-dexNeon transition">Pokédex voice synthesizer ▶</span>
+          </button>
+        </div>
+
+        <!-- 2. HERO ARTWORK STAGE -->
+        <div class="relative rounded-xl bg-[radial-gradient(ellipse_at_center,_rgba(56,189,248,0.14)_0%,_rgba(15,23,42,0.55)_70%)] border border-white/8 py-2 px-3 flex flex-col items-center justify-center">
+          <img
+            src="${getArtworkUrl(p.id, state.shinyActive)}"
+            alt="${p.zh}"
+            onerror="handleImgError(this, ${p.id})"
+            class="w-36 h-36 sm:w-44 sm:h-44 object-contain drop-shadow-[0_12px_22px_rgba(0,0,0,0.75)] transition-transform duration-300 hover:scale-105"
+          />
+          <!-- Info Metadata Strip -->
+          <div class="w-full mt-1.5 pt-1.5 border-t border-white/10 text-center text-[10px] sm:text-[11px] text-slate-300 font-medium flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5">
+            <span>分類: <b id="detailGenus" class="text-white">${cached?.genus || '讀取中...'}</b></span>
+            <span class="text-slate-600">|</span>
+            <span>身高: <b class="text-white">${(p.height / 10).toFixed(1)} m</b></span>
+            <span class="text-slate-600">|</span>
+            <span>體重: <b class="text-white">${(p.weight / 10).toFixed(1)} kg</b></span>
+            <span class="text-slate-600">|</span>
+            <span>蛋群: <b class="text-white">${p.eggs.length ? p.eggs.map(e => EGG_GROUP_ZH[e] || e).join(' / ') : '未發現'}</b></span>
+          </div>
+        </div>
+
+        <!-- 3. RADAR STAT ANALYSIS + SEGMENTED LED BARS -->
+        <div class="grid grid-cols-1 sm:grid-cols-[0.95fr_1.15fr] gap-2.5 items-center bg-[#101318]/80 rounded-xl p-2.5 border border-white/8">
+          <!-- Hexagonal Radar Chart -->
+          <div class="flex items-center justify-center">
+            ${buildRadarSvg(p.stats)}
+          </div>
+          <!-- Segmented LED Stat Bars -->
+          <div class="space-y-1.5">
+            ${statRows.map(r => `
+              <div class="flex items-center gap-2 text-[10px] font-mono">
+                <span class="w-11 font-bold ${r.label === 'TOTAL' ? 'text-dexGold' : 'text-slate-400'}">${r.label}</span>
+                ${buildSegmentedBar(r.val, r.max, r.color)}
+                <span class="w-7 text-right font-extrabold ${r.label === 'TOTAL' ? 'text-dexGold' : 'text-white'}">${r.val}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- 4. EVOLUTION TOPOLOGY -->
+        <div class="bg-[#101318]/80 rounded-xl px-3 py-2 border border-white/8">
+          <div id="detailEvoChain" class="flex items-center justify-center gap-2 flex-wrap min-h-[48px] text-xs text-slate-400">
+            ${cached ? renderEvoHtml(cached.evoNodes) : '讀取進化鏈路拓撲中...'}
+          </div>
+        </div>
+
+        <!-- 5. LORE DESCRIPTION + SIGNATURE MOVES 2x2 CHIPS -->
+        <div class="grid grid-cols-1 sm:grid-cols-[1.15fr_1fr] gap-2.5">
+          <div class="bg-[#101318]/90 rounded-xl p-2.5 border border-white/8 flex items-center">
+            <p id="detailFlavorText" class="text-[11px] leading-relaxed text-slate-300">
+              ${cached?.flavor || '正在讀取繁體中文圖鑑生態描述...'}
+            </p>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5 content-center">
+            ${moves.map(m => `
+              <div class="px-2.5 py-2 rounded-lg bg-[#222833] border border-amber-400/25 text-center text-[11px] font-bold text-slate-100 shadow-inner truncate">
+                ${m}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    async function fetchExtraSpeciesInfo(speciesId, pokemonId) {
+      if (state.detailCache.has(speciesId)) return;
+
+      try {
+        const spRes = await fetch(`https://pokeapi.co/api/v2/pokemon-species/${speciesId}`);
+        const spData = await spRes.json();
+
+        const entries = spData.flavor_text_entries || [];
+        const zhEntry = entries.find(e => e.language.name === 'zh-Hant')
+                     || entries.find(e => e.language.name === 'zh-Hans')
+                     || entries.find(e => e.language.name === 'en');
+        const flavor = zhEntry ? zhEntry.flavor_text.replace(/[\n\f\r]/g, ' ') : '這隻寶可夢擁有獨特的生態與戰鬥潛能。';
+
+        const genera = spData.genera || [];
+        const zhGenus = genera.find(g => g.language.name === 'zh-Hant')?.genus
+                     || genera.find(g => g.language.name === 'zh-Hans')?.genus
+                     || genera.find(g => g.language.name === 'en')?.genus
+                     || '寶可夢';
+
+        let evoNodes = [{ id: speciesId, minLevel: null }];
+        if (spData.evolution_chain?.url) {
+          const evoRes = await fetch(spData.evolution_chain.url);
+          const evoData = await evoRes.json();
+          evoNodes = extractEvoNodes(evoData.chain);
+        }
+
+        const payload = { flavor, genus: zhGenus, evoNodes };
+        state.detailCache.set(speciesId, payload);
+
+        if (state.selectedId === pokemonId) {
+          const fEl = document.getElementById('detailFlavorText');
+          const gEl = document.getElementById('detailGenus');
+          const eEl = document.getElementById('detailEvoChain');
+          if (fEl) fEl.textContent = flavor;
+          if (gEl) gEl.textContent = zhGenus;
+          if (eEl) eEl.innerHTML = renderEvoHtml(evoNodes);
+        }
+      } catch (e) {}
+    }
+
+    function extractEvoNodes(node, acc = [], minLevel = null) {
+      if (!node) return acc;
+      const match = node.species?.url?.match(/\/(\d+)\/?$/);
+      if (match) acc.push({ id: parseInt(match[1], 10), minLevel });
+      if (node.evolves_to?.length) {
+        for (const child of node.evolves_to) {
+          const lv = child.evolution_details?.[0]?.min_level || null;
+          extractEvoNodes(child, acc, lv);
+        }
+      }
+      return acc;
+    }
+
+    function renderEvoHtml(nodes) {
+      if (!nodes || nodes.length <= 1) {
+        return '<span class="text-[11px] font-mono text-slate-500">SINGLE STAGE · 無進化階段</span>';
+      }
+      return nodes.map((n, idx) => {
+        const p = state.pokemonById.get(n.id);
+        const isCurrent = p && p.speciesId === state.pokemonById.get(state.selectedId)?.speciesId;
+        return `
+          ${idx > 0 ? `
+            <div class="flex flex-col items-center px-1">
+              <span class="text-[9px] font-mono font-bold text-dexGold">${n.minLevel ? `Lv.${n.minLevel}` : 'EVO'}</span>
+              <span class="text-sky-400 text-xs font-black leading-none">━━▶</span>
+            </div>
+          ` : ''}
+          <button onclick="selectPokemon(${n.id}, false)" class="flex flex-col items-center px-2 py-1 rounded-lg border transition ${isCurrent ? 'bg-dexGold/20 border-dexGold' : 'bg-white/5 border-white/10 hover:bg-white/12'}">
+            <img src="${getSpriteUrl(n.id)}" onerror="handleImgError(this, ${n.id})" class="w-10 h-10 object-contain" />
+            <span class="text-[10px] font-bold text-slate-200">${p ? p.zh : '#' + n.id}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleDetailShiny() {
+      state.shinyActive = !state.shinyActive;
+      const p = state.pokemonById.get(state.selectedId);
+      if (p) renderRightDetailScreen(p);
+    }
+
+    function playPokemonCry(id) {
+      const wf = document.getElementById('voiceWaveform');
+      if (wf) wf.classList.add('waveform-playing');
+      try {
+        const audio = new Audio(`https://raw.githubusercontent.com/PokeAPI/cries/main/cries/pokemon/latest/${id}.ogg`);
+        audio.volume = 0.6;
+        audio.onended = () => wf && wf.classList.remove('waveform-playing');
+        audio.onerror = () => wf && wf.classList.remove('waveform-playing');
+        audio.play().catch(() => {
+          setTimeout(() => wf && wf.classList.remove('waveform-playing'), 900);
+          showToast('此瀏覽器或寶可夢暫不支援語音播放');
+        });
+      } catch (e) {
+        setTimeout(() => wf && wf.classList.remove('waveform-playing'), 600);
+      }
+    }
+
+    /* =========================================================
+       7. TACTICAL DOCK NAVIGATION & TOOLS (TEAM / BAG / SETTINGS)
+       ========================================================= */
+    function switchDock(tab, handleMobile = true) {
+      state.activeDock = tab;
+
+      document.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('dock-active'));
+      const activeBtn = document.getElementById(`dock-${tab}`);
+      if (activeBtn) activeBtn.classList.add('dock-active');
+
+      if (tab === 'scan') {
+        if (window.innerWidth <= 880) {
+          document.getElementById('duoBody').dataset.mobileView = 'left';
+        }
+        activateARScanner();
+        return;
+      }
+
+      ['index', 'team', 'bag', 'settings'].forEach(v => {
+        document.getElementById(`rightView-${v}`)?.classList.toggle('hidden', v !== tab);
+      });
+
+      if (tab === 'team') renderTeam();
+      if (tab === 'bag') switchBagTab(state.activeBagTab);
+      if (tab === 'settings') syncSettingsButtons();
+
+      if (handleMobile && window.innerWidth <= 880) {
+        document.getElementById('duoBody').dataset.mobileView = (tab === 'index') ? 'left' : 'right';
+      }
+    }
+
+    function backToMobileIndex() {
+      document.getElementById('duoBody').dataset.mobileView = 'left';
+    }
+
+    function toggleCaught(speciesId) {
+      if (state.caughtSet.has(speciesId)) state.caughtSet.delete(speciesId);
+      else state.caughtSet.add(speciesId);
+      localStorage.setItem(STORAGE_KEYS.CAUGHT, JSON.stringify([...state.caughtSet]));
+      updateCaughtCounters();
+      renderLeftGrid();
+      const p = state.pokemonById.get(state.selectedId);
+      if (p) renderRightDetailScreen(p);
+      if (state.activeDock === 'bag' && state.activeBagTab === 'checklist') renderBagChecklist();
+    }
+
+    function updateCaughtCounters() {
+      const total = state.allPokemon.length || 1025;
+      const badge = document.getElementById('headerCaughtBadge');
+      if (badge) badge.textContent = `${state.caughtSet.size}/${total}`;
+    }
+
+    function toggleTeamMember(id) {
+      const idx = state.teamIds.indexOf(id);
+      if (idx >= 0) {
+        state.teamIds.splice(idx, 1);
+        showToast('已從隊伍移除');
+      } else {
+        if (state.teamIds.length >= 6) {
+          showToast('隊伍最多編制 6 隻寶可夢');
+          return;
+        }
+        state.teamIds.push(id);
+        showToast('已加入對戰隊伍！');
+      }
+      localStorage.setItem(STORAGE_KEYS.TEAM, JSON.stringify(state.teamIds));
+      const p = state.pokemonById.get(state.selectedId);
+      if (p) renderRightDetailScreen(p);
+      if (state.activeDock === 'team') renderTeam();
+    }
+
+    function clearTeam() {
+      state.teamIds = [];
+      localStorage.setItem(STORAGE_KEYS.TEAM, '[]');
+      renderTeam();
+      showToast('已清空隊伍');
+    }
+
+    function computeWeaknesses(types) {
+      const weak = [];
+      for (const atkType of Object.keys(TYPE_META)) {
+        let mult = 1;
+        for (const defType of types) {
+          const row = TYPE_CHART[atkType] || {};
+          if (row[defType] !== undefined) mult *= row[defType];
+        }
+        if (mult > 1) weak.push({ type: atkType, mult });
+      }
+      return weak;
+    }
+
+    function renderTeam() {
+      const grid = document.getElementById('teamSlotsGrid');
+      const analysis = document.getElementById('teamAnalysisCard');
+      let html = '';
+      for (let i = 0; i < 6; i++) {
+        const id = state.teamIds[i];
+        const p = id ? state.pokemonById.get(id) : null;
+        if (p) {
+          html += `
+            <div onclick="selectPokemon(${p.id}, true)" class="bg-[#1D2229] rounded-xl p-2.5 border border-white/10 flex flex-col items-center relative cursor-pointer hover:border-dexGold transition">
+              <button onclick="event.stopPropagation(); toggleTeamMember(${p.id})" class="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-black/50 hover:bg-red-500 text-[10px] text-white flex items-center justify-center">✕</button>
+              <img src="${getArtworkUrl(p.id)}" onerror="handleImgError(this, ${p.id})" class="w-16 h-16 object-contain" />
+              <span class="text-xs font-bold text-white mt-1">${p.zh}</span>
+              <div class="flex gap-1 mt-1">${p.types.map(t => renderTypeChip(t, false)).join('')}</div>
+            </div>
+          `;
+        } else {
+          html += `
+            <div class="bg-[#101318] rounded-xl p-3 border border-dashed border-white/15 flex flex-col items-center justify-center min-h-[122px] text-slate-500">
+              <span class="text-lg font-mono">+</span>
+              <span class="text-[10px] font-mono">SLOT 0${i + 1}</span>
+            </div>
+          `;
+        }
+      }
+      grid.innerHTML = html;
+
+      const members = state.teamIds.map(id => state.pokemonById.get(id)).filter(Boolean);
+      if (!members.length) {
+        analysis.innerHTML = `<p class="text-xs text-slate-400 text-center py-2">加入至少 1 隻寶可夢後，自動分析隊伍弱點覆蓋。</p>`;
+        return;
+      }
+      const weakCounts = {};
+      Object.keys(TYPE_META).forEach(t => weakCounts[t] = 0);
+      members.forEach(m => computeWeaknesses(m.types).forEach(w => weakCounts[w.type]++));
+      const critical = Object.entries(weakCounts).filter(([, c]) => c >= 2).sort((a, b) => b[1] - a[1]);
+      analysis.innerHTML = `
+        <div class="text-xs font-bold text-white">隊伍共同屬性弱點分析</div>
+        ${critical.length
+          ? `<div class="flex flex-wrap gap-1.5">${critical.map(([t, c]) => `<span class="px-2.5 py-1 rounded-md text-[11px] font-bold text-white" style="background:${TYPE_META[t].color}">${TYPE_META[t].zh} · ${c} 隻弱點</span>`).join('')}</div>`
+          : `<p class="text-xs text-dexNeon font-semibold">防禦覆蓋優良，目前無明顯共同屬性弱點！</p>`}
+      `;
+    }
+
+    function switchBagTab(tab) {
+      state.activeBagTab = tab;
+      document.querySelectorAll('.bag-tab').forEach(btn => {
+        btn.className = 'bag-tab px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap bg-white/8 text-slate-300 hover:bg-white/15';
+      });
+      const active = document.getElementById(`bagTab-${tab}`);
+      if (active) active.className = 'bag-tab px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap bg-dexGold text-black';
+
+      if (tab === 'checklist') renderBagChecklist();
+      if (tab === 'moves') renderBagMoves();
+      if (tab === 'tms') renderBagTMs();
+      if (tab === 'abilities') renderBagAbilities();
+      if (tab === 'comparator') renderBagComparator();
+      if (tab === 'calculator') renderBagCalculator();
+      if (tab === 'locations') renderBagLocations();
+    }
+
+    function renderBagChecklist() {
+      const box = document.getElementById('bagTabContent');
+      const total = state.allPokemon.length || 1025;
+      const count = state.caughtSet.size;
+      const pct = ((count / total) * 100).toFixed(1);
+      box.innerHTML = `
+        <div class="space-y-4">
+          <div class="bg-[#1D2229] rounded-xl p-3.5 border border-white/10 space-y-2">
+            <div class="flex justify-between items-center">
+              <span class="text-sm font-bold text-white">全國圖鑑捕捉進度</span>
+              <span class="text-lg font-mono font-black text-dexNeon">${pct}%</span>
+            </div>
+            <div class="w-full h-2.5 bg-black/50 rounded-full overflow-hidden">
+              <div class="h-full bg-dexNeon transition-all" style="width:${pct}%"></div>
+            </div>
+            <div class="text-[11px] text-slate-400">已捕捉 ${count} / ${total} 隻 · 點擊圖示快速切換捕捉狀態</div>
+          </div>
+          <div class="grid grid-cols-4 sm:grid-cols-5 gap-2">
+            ${state.allPokemon.slice(0, 151).map(p => {
+              const caught = state.caughtSet.has(p.speciesId);
+              return `
+                <button onclick="toggleCaught(${p.speciesId})" class="rounded-lg p-1.5 flex flex-col items-center border transition ${caught ? 'bg-dexNeon/15 border-dexNeon' : 'bg-[#101318] border-white/8 opacity-60 hover:opacity-100'}">
+                  <img src="${getSpriteUrl(p.id)}" loading="lazy" class="w-10 h-10 object-contain" />
+                  <span class="text-[10px] font-bold truncate max-w-full">${p.zh}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBagMoves() {
+      document.getElementById('bagTabContent').innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          ${CURATED_MOVES.map(m => `
+            <div class="bg-[#1D2229] rounded-xl p-3 border border-white/10 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-bold text-white">${m.name} <span class="text-[10px] text-slate-400 font-mono">${m.en}</span></span>
+                ${renderTypeChip(m.type, false)}
+              </div>
+              <div class="text-[11px] font-mono text-slate-300 flex gap-2.5">
+                <span>${m.cat}</span><span>威力 ${m.power}</span><span>命中 ${m.acc}</span><span>PP ${m.pp}</span>
+              </div>
+              <p class="text-[11px] text-slate-400">${m.desc}</p>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderBagTMs() {
+      document.getElementById('bagTabContent').innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          ${CURATED_TMS.map(t => `
+            <div class="bg-[#1D2229] rounded-xl p-3 border border-white/10 flex items-center justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-dexNeon/20 text-dexNeon">${t.code}</span>
+                  <span class="text-sm font-bold text-white">${t.name}</span>
+                </div>
+                <div class="text-[11px] text-slate-400 mt-1">${t.location}</div>
+              </div>
+              <div class="text-right space-y-1 shrink-0">
+                ${renderTypeChip(t.type, false)}
+                <div class="text-[10px] text-slate-400">${t.cat} · ${t.power}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderBagAbilities() {
+      document.getElementById('bagTabContent').innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          ${CURATED_ABILITIES.map(a => `
+            <div class="bg-[#1D2229] rounded-xl p-3 border border-white/10 space-y-1">
+              <div class="flex justify-between items-center">
+                <span class="text-sm font-bold text-dexGold">${a.name}</span>
+                <span class="text-[10px] font-mono text-slate-400">${a.en}</span>
+              </div>
+              <p class="text-[11px] text-slate-300">${a.desc}</p>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderBagComparator() {
+      const opts = state.allPokemon.map(p => `<option value="${p.id}">${formatDexNum(p.speciesId)} ${p.zh}</option>`).join('');
+      document.getElementById('bagTabContent').innerHTML = `
+        <div class="space-y-3">
+          <div class="grid grid-cols-2 gap-2">
+            <select id="cmpA" onchange="updateComparatorBody()" class="bg-[#1D2229] text-white text-xs font-bold p-2 rounded-lg border border-white/15">${opts}</select>
+            <select id="cmpB" onchange="updateComparatorBody()" class="bg-[#1D2229] text-white text-xs font-bold p-2 rounded-lg border border-white/15">${opts}</select>
+          </div>
+          <div id="cmpBody" class="bg-[#1D2229] rounded-xl p-3.5 border border-white/10"></div>
+        </div>
+      `;
+      document.getElementById('cmpA').value = String(state.selectedId || 6);
+      document.getElementById('cmpB').value = '658';
+      updateComparatorBody();
+    }
+
+    function updateComparatorBody() {
+      const pA = state.pokemonById.get(parseInt(document.getElementById('cmpA').value, 10));
+      const pB = state.pokemonById.get(parseInt(document.getElementById('cmpB').value, 10));
+      if (!pA || !pB) return;
+      const labels = ['HP', 'ATK', 'DEF', 'SP.ATK', 'SP.DEF', 'SPEED'];
+      document.getElementById('cmpBody').innerHTML = `
+        <div class="grid grid-cols-2 text-center pb-3 border-b border-white/10">
+          <div class="flex flex-col items-center">
+            <img src="${getArtworkUrl(pA.id)}" class="w-16 h-16 object-contain" />
+            <span class="text-xs font-bold">${pA.zh}</span>
+            <span class="text-[11px] font-mono text-dexGold">BST ${pA.bst}</span>
+          </div>
+          <div class="flex flex-col items-center">
+            <img src="${getArtworkUrl(pB.id)}" class="w-16 h-16 object-contain" />
+            <span class="text-xs font-bold">${pB.zh}</span>
+            <span class="text-[11px] font-mono text-dexNeon">BST ${pB.bst}</span>
+          </div>
+        </div>
+        <div class="space-y-2 pt-3">
+          ${labels.map((l, i) => {
+            const a = pA.stats[i], b = pB.stats[i];
+            return `
+              <div class="grid grid-cols-[1fr_52px_1fr] items-center gap-2 text-[11px] font-mono">
+                <div class="flex items-center justify-end gap-1.5">
+                  <div class="w-full h-1.5 bg-white/10 rounded overflow-hidden flex justify-end"><div class="h-full bg-dexGold" style="width:${Math.min(100, a/1.8)}%"></div></div>
+                  <span class="w-6 text-right font-bold ${a > b ? 'text-dexGold' : 'text-slate-400'}">${a}</span>
+                </div>
+                <span class="text-center text-[10px] text-slate-400">${l}</span>
+                <div class="flex items-center gap-1.5">
+                  <span class="w-6 font-bold ${b > a ? 'text-dexNeon' : 'text-slate-400'}">${b}</span>
+                  <div class="w-full h-1.5 bg-white/10 rounded overflow-hidden"><div class="h-full bg-dexNeon" style="width:${Math.min(100, b/1.8)}%"></div></div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderBagCalculator() {
+      const opts = state.allPokemon.map(p => `<option value="${p.id}">${formatDexNum(p.speciesId)} ${p.zh}</option>`).join('');
+      const natOpts = NATURES.map((n, i) => `<option value="${i}">${n.zh}</option>`).join('');
+      document.getElementById('bagTabContent').innerHTML = `
+        <div class="bg-[#1D2229] rounded-xl p-3.5 border border-white/10 space-y-3">
+          <div class="grid grid-cols-3 gap-2">
+            <select id="calcP" onchange="updateCalcBody()" class="bg-[#101318] text-white text-xs p-2 rounded-lg border border-white/10">${opts}</select>
+            <input id="calcLv" type="number" min="1" max="100" value="50" oninput="updateCalcBody()" class="bg-[#101318] text-white text-xs p-2 rounded-lg border border-white/10" />
+            <select id="calcNat" onchange="updateCalcBody()" class="bg-[#101318] text-white text-xs p-2 rounded-lg border border-white/10">${natOpts}</select>
+          </div>
+          <div id="calcBody" class="space-y-2.5"></div>
+        </div>
+      `;
+      document.getElementById('calcP').value = String(state.selectedId || 6);
+      updateCalcBody();
+    }
+
+    function updateCalcBody() {
+      const p = state.pokemonById.get(parseInt(document.getElementById('calcP').value, 10));
+      if (!p) return;
+      const lv = Math.max(1, Math.min(100, parseInt(document.getElementById('calcLv').value || '50', 10)));
+      const nature = NATURES[parseInt(document.getElementById('calcNat').value || '0', 10)] || NATURES[0];
+      const keys = ['hp', 'atk', 'def', 'spa', 'spd', 'spe'];
+      const labels = ['HP', '攻擊', '防禦', '特攻', '特防', '速度'];
+
+      document.getElementById('calcBody').innerHTML = labels.map((lbl, i) => {
+        const base = p.stats[i], iv = state.calcIvs[i], ev = state.calcEvs[i];
+        let val;
+        if (i === 0) val = Math.floor(((2 * base + iv + Math.floor(ev / 4)) * lv) / 100) + lv + 10;
+        else {
+          let mult = nature.up === keys[i] ? 1.1 : (nature.down === keys[i] ? 0.9 : 1);
+          val = Math.floor((Math.floor(((2 * base + iv + Math.floor(ev / 4)) * lv) / 100) + 5) * mult);
+        }
+        return `
+          <div class="grid grid-cols-[40px_1fr_44px] items-center gap-2 text-xs">
+            <span class="font-bold text-slate-300">${lbl}</span>
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] font-mono text-slate-400">EV</span>
+              <input type="range" min="0" max="252" step="4" value="${ev}" oninput="state.calcEvs[${i}]=+this.value; updateCalcBody();" class="flex-1 accent-amber-400" />
+              <span class="w-6 text-right font-mono text-[10px] text-slate-300">${ev}</span>
+            </div>
+            <span class="text-right font-mono font-black text-dexNeon">${val}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderBagLocations() {
+      document.getElementById('bagTabContent').innerHTML = `
+        <div class="space-y-3">
+          ${CURATED_LOCATIONS.map(loc => `
+            <div class="bg-[#1D2229] rounded-xl p-3.5 border border-white/10 space-y-2">
+              <div>
+                <span class="text-[10px] font-bold text-dexGold">${loc.region}</span>
+                <h3 class="text-sm font-black text-white">${loc.name}</h3>
+                <p class="text-[11px] text-slate-400 mt-0.5">${loc.desc}</p>
+              </div>
+              <div class="flex gap-1.5 overflow-x-auto pb-1">
+                ${loc.featured.map(id => {
+                  const p = state.pokemonById.get(id);
+                  return `
+                    <button onclick="selectPokemon(${id}, true)" class="shrink-0 bg-[#101318] hover:border-dexGold border border-white/10 rounded-lg p-1.5 flex flex-col items-center w-14">
+                      <img src="${getSpriteUrl(id)}" class="w-9 h-9 object-contain" />
+                      <span class="text-[9px] font-bold truncate max-w-full">${p ? p.zh : '#' + id}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    /* =========================================================
+       8. SEARCH, FILTER MODAL & SETTINGS CONTROLS
+       ========================================================= */
+    function handleSearch(val) {
+      state.searchQuery = val;
+      document.getElementById('btnClearSearch').classList.toggle('hidden', !val.trim());
+      renderLeftGrid();
+    }
+
+    function clearSearch() {
+      state.searchQuery = '';
+      document.getElementById('globalSearchInput').value = '';
+      document.getElementById('btnClearSearch').classList.add('hidden');
+      renderLeftGrid();
+    }
+
+    function toggleGameFilter() {
+      setGameMode(!state.zaOnly);
+    }
+
+    function setGameMode(isZA) {
+      state.zaOnly = isZA;
+      document.getElementById('btnGameToggle').textContent = isZA ? 'Z-A' : 'ALL';
+      syncSettingsButtons();
+      renderLeftGrid();
+      showToast(isZA ? '已切換為《寶可夢傳說 Z-A》精選圖鑑' : '已切換為 1,025 隻全國圖鑑');
+    }
+
+    function toggleFormsMode() {
+      setFormsMode(state.dexTab !== 'forms');
+    }
+
+    function setFormsMode(isForms) {
+      state.dexTab = isForms ? 'forms' : 'normal';
+      document.getElementById('btnFormsToggle').textContent = isForms ? '形態' : '一般';
+      syncSettingsButtons();
+      renderLeftGrid();
+      showToast(isForms ? '已切換為特殊形態 / 超級進化圖鑑' : '已切換為標準全國圖鑑');
+    }
+
+    function quickFilterGen(gen) {
+      state.filters.gen = gen;
+      renderLeftGrid();
+      showToast(gen === 'all' ? '顯示全部世代' : `已篩選 ${GEN_NAMES[gen]}`);
+    }
+
+    function syncSettingsButtons() {
+      const activeCls = 'flex-1 py-2 rounded-lg text-xs font-extrabold border bg-dexGold text-black border-dexGold';
+      const idleCls   = 'flex-1 py-2 rounded-lg text-xs font-bold border bg-[#101318] text-slate-300 border-white/10';
+      const a = document.getElementById('setModeAll');
+      const z = document.getElementById('setModeZA');
+      const f0 = document.getElementById('setFormsOff');
+      const f1 = document.getElementById('setFormsOn');
+      if (a && z) { a.className = !state.zaOnly ? activeCls : idleCls; z.className = state.zaOnly ? activeCls : idleCls; }
+      if (f0 && f1) { f0.className = state.dexTab !== 'forms' ? activeCls : idleCls; f1.className = state.dexTab === 'forms' ? activeCls : idleCls; }
+    }
+
+    function populateFilterSelects() {
+      const typeOpts = `<option value="all">全部屬性</option>` + Object.entries(TYPE_META).map(([k, v]) => `<option value="${k}">${v.zh}</option>`).join('');
+      document.getElementById('filterType1').innerHTML = typeOpts;
+      document.getElementById('filterType2').innerHTML = typeOpts;
+      document.getElementById('filterEgg').innerHTML = `<option value="all">全部蛋群</option>` + Object.entries(EGG_GROUP_ZH).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+    }
+
+    function openFilterModal() {
+      document.getElementById('filterSortBy').value = state.filters.sortBy;
+      document.getElementById('filterCaught').value = state.filters.caught;
+      document.getElementById('filterType1').value = state.filters.type1;
+      document.getElementById('filterType2').value = state.filters.type2;
+      document.getElementById('filterGen').value = state.filters.gen;
+      document.getElementById('filterEgg').value = state.filters.egg;
+      const m = document.getElementById('filterModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeFilterModal() {
+      const m = document.getElementById('filterModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function applyFilters() {
+      state.filters.sortBy = document.getElementById('filterSortBy').value;
+      state.filters.caught = document.getElementById('filterCaught').value;
+      state.filters.type1 = document.getElementById('filterType1').value;
+      state.filters.type2 = document.getElementById('filterType2').value;
+      state.filters.gen = document.getElementById('filterGen').value;
+      state.filters.egg = document.getElementById('filterEgg').value;
+      closeFilterModal();
+      renderLeftGrid();
+    }
+
+    function resetFilters() {
+      state.filters = { sortBy: 'id-asc', caught: 'all', type1: 'all', type2: 'all', gen: 'all', egg: 'all' };
+      state.zaOnly = false;
+      document.getElementById('btnGameToggle').textContent = 'ALL';
+      closeFilterModal();
+      renderLeftGrid();
+    }
+
+    function updateActiveFilterChips() {
+      const bar = document.getElementById('activeFiltersBar');
+      const dot = document.getElementById('filterActiveDot');
+      const f = state.filters;
+      const chips = [];
+      if (f.caught !== 'all') chips.push(f.caught === 'caught' ? '已捕捉' : '未捕捉');
+      if (f.type1 !== 'all') chips.push(TYPE_META[f.type1]?.zh);
+      if (f.type2 !== 'all') chips.push(TYPE_META[f.type2]?.zh);
+      if (f.gen !== 'all') chips.push(GEN_NAMES[f.gen]);
+      if (f.egg !== 'all') chips.push(EGG_GROUP_ZH[f.egg]);
+      if (state.zaOnly) chips.push('Z-A');
+
+      if (chips.length) {
+        dot.classList.remove('hidden');
+        bar.classList.remove('hidden');
+        bar.innerHTML = chips.map(c => `<span class="px-2 py-0.5 rounded bg-dexRed/90 text-white text-[10px] font-bold">${c}</span>`).join('')
+          + `<button onclick="resetFilters()" class="px-1.5 py-0.5 rounded bg-slate-400/40 text-slate-700 text-[10px] font-bold">清除</button>`;
+      } else {
+        dot.classList.add('hidden');
+        bar.classList.add('hidden');
+        bar.innerHTML = '';
+      }
+    }
+
+    /* =========================================================
+       9. INTEGRATED AR SCANNER (LOCAL VISUAL MATCHING ENGINE)
+       ========================================================= */
+    let arStream = null;
+    let arCameraLive = false;
+    let localVisualIndexMap = new Map();
+    let bgIndexingActive = false;
+    let bgIndexingDone = false;
+
+    const BIN_TO_TYPES = [
+      ['fire', 'fighting', 'dragon'], ['fire', 'ground', 'fighting'], ['electric', 'ground', 'psychic'],
+      ['grass', 'bug'], ['grass', 'bug', 'dragon'], ['grass', 'ice', 'water'], ['water', 'ice', 'flying'],
+      ['water', 'dragon', 'flying'], ['ghost', 'poison', 'psychic'], ['poison', 'ghost', 'dark'],
+      ['fairy', 'psychic', 'poison'], ['fairy', 'fire', 'fighting'], ['dark', 'ghost', 'rock'],
+      ['steel', 'rock', 'normal'], ['normal', 'ice', 'fairy']
+    ];
+
+    function activateARScanner() {
+      startBackgroundVisualIndexing();
+      if (!arCameraLive) startArCamera();
+    }
+
+    function handleArPrimaryClick() {
+      if (!arCameraLive) startArCamera();
+      else captureArAndIdentify();
+    }
+
+    async function startArCamera() {
+      stopArCamera();
+      const video = document.getElementById('arVideo');
+      const idle = document.getElementById('arIdleBg');
+      const laser = document.getElementById('arLaserLine');
+      const btn = document.getElementById('btnArPrimaryAction');
+      const stopBtn = document.getElementById('btnArStop');
+      const status = document.getElementById('arHudStatus');
+      document.getElementById('arOverlayBox').classList.add('hidden');
+      document.getElementById('arSnapshotImg').classList.add('hidden');
+
+      if (!navigator.mediaDevices?.getUserMedia) {
+        showToast('此裝置不支援即時鏡頭，請使用「上傳照片」進行比對');
+        return;
+      }
+
+      try {
+        arStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false
+        });
+        video.srcObject = arStream;
+        video.classList.remove('hidden');
+        idle.classList.add('hidden');
+        laser.classList.remove('hidden');
+        stopBtn.classList.remove('hidden');
+        btn.textContent = '拍照掃描';
+        status.textContent = 'LIVE AR · READY TO SCAN';
+        arCameraLive = true;
+      } catch (err) {
+        showToast('無法開啟鏡頭，請允許權限或點擊「上傳照片」');
+      }
+    }
+
+    function stopArCamera() {
+      if (arStream) {
+        arStream.getTracks().forEach(t => t.stop());
+        arStream = null;
+      }
+      arCameraLive = false;
+      const video = document.getElementById('arVideo');
+      if (video) { video.srcObject = null; video.classList.add('hidden'); }
+      document.getElementById('arIdleBg').classList.remove('hidden');
+      document.getElementById('arLaserLine').classList.add('hidden');
+      document.getElementById('arSnapshotImg').classList.add('hidden');
+      document.getElementById('arOverlayBox').classList.add('hidden');
+      document.getElementById('btnArStop').classList.add('hidden');
+      document.getElementById('btnArPrimaryAction').textContent = '啟動鏡頭';
+      document.getElementById('arHudStatus').textContent = 'STANDBY · LOCAL MATCH';
+    }
+
+    function captureArAndIdentify() {
+      const video = document.getElementById('arVideo');
+      const canvas = document.getElementById('arCanvas');
+      if (!video.videoWidth) return;
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      canvas.getContext('2d', { willReadFrequently: true }).drawImage(video, 0, 0);
+      analyzeArSnapshot(canvas.toDataURL('image/png'), true);
+    }
+
+    function handleScannerFileUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      event.target.value = '';
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.getElementById('arCanvas');
+          canvas.width = img.naturalWidth;
+          canvas.height = img.naturalHeight;
+          canvas.getContext('2d', { willReadFrequently: true }).drawImage(img, 0, 0);
+          analyzeArSnapshot(e.target.result, false);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function loadCachedVisualIndex() {
+      if (localVisualIndexMap.size >= 200) return true;
+      try {
+        const saved = localStorage.getItem(STORAGE_KEYS.VISUAL_INDEX);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length >= 200) {
+            parsed.forEach(item => localVisualIndexMap.set(item.id, item));
+            if (localVisualIndexMap.size >= state.allPokemon.length * 0.95) bgIndexingDone = true;
+            return true;
+          }
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    async function indexPokemonBatch(pokemonList) {
+      await Promise.all(pokemonList.map(async (p) => {
+        if (localVisualIndexMap.has(p.id)) return;
+        const img = await new Promise(res => {
+          const im = new Image();
+          im.crossOrigin = 'anonymous';
+          im.onload = () => res(im);
+          im.onerror = () => res(null);
+          im.src = getSpriteUrl(p.id);
+        });
+        if (img) {
+          try {
+            const sig = extractVisualSignature(img, false);
+            localVisualIndexMap.set(p.id, { id: p.id, h: sig.hist, g: sig.grid });
+          } catch (e) {}
+        }
+      }));
+    }
+
+    async function startBackgroundVisualIndexing() {
+      if (bgIndexingActive || bgIndexingDone || !state.allPokemon.length) return;
+      loadCachedVisualIndex();
+      if (bgIndexingDone) return;
+      bgIndexingActive = true;
+      const pending = state.allPokemon.filter(p => !localVisualIndexMap.has(p.id));
+      for (let i = 0; i < pending.length; i += 36) {
+        if (bgIndexingDone) break;
+        await indexPokemonBatch(pending.slice(i, i + 36));
+        await new Promise(r => setTimeout(r, 25));
+      }
+      if (localVisualIndexMap.size >= state.allPokemon.length * 0.9) {
+        bgIndexingDone = true;
+        try { localStorage.setItem(STORAGE_KEYS.VISUAL_INDEX, JSON.stringify([...localVisualIndexMap.values()])); } catch (e) {}
+      }
+      bgIndexingActive = false;
+    }
+
+    function rgbToHsv(r, g, b) {
+      const rn = r / 255, gn = g / 255, bn = b / 255;
+      const max = Math.max(rn, gn, bn), min = Math.min(rn, gn, bn), d = max - min;
+      let h = 0;
+      if (d !== 0) {
+        if (max === rn) h = 60 * (((gn - bn) / d) % 6);
+        else if (max === gn) h = 60 * ((bn - rn) / d + 2);
+        else h = 60 * ((rn - gn) / d + 4);
+      }
+      if (h < 0) h += 360;
+      return [h, max === 0 ? 0 : d / max, max];
+    }
+
+    function extractVisualSignature(sourceEl, isCameraPhoto = false) {
+      const sw = sourceEl.naturalWidth || sourceEl.width;
+      const sh = sourceEl.naturalHeight || sourceEl.height;
+      const workSize = 48;
+      const work = document.createElement('canvas');
+      work.width = workSize; work.height = workSize;
+      const wctx = work.getContext('2d', { willReadFrequently: true });
+
+      if (isCameraPhoto) {
+        const side = Math.round(Math.min(sw, sh) * 0.76);
+        wctx.drawImage(sourceEl, Math.round((sw - side) / 2), Math.round((sh - side) / 2), side, side, 0, 0, workSize, workSize);
+      } else {
+        const scale = Math.min(workSize / sw, workSize / sh);
+        const dw = Math.max(1, Math.round(sw * scale)), dh = Math.max(1, Math.round(sh * scale));
+        wctx.drawImage(sourceEl, 0, 0, sw, sh, Math.floor((workSize - dw) / 2), Math.floor((workSize - dh) / 2), dw, dh);
+      }
+
+      const raw = wctx.getImageData(0, 0, workSize, workSize).data;
+      let transparentCount = 0;
+      for (let i = 3; i < raw.length; i += 4) if (raw[i] < 40) transparentCount++;
+      const hasAlphaBg = transparentCount > (workSize * workSize * 0.12);
+
+      let bgR = 0, bgG = 0, bgB = 0, bgN = 0;
+      if (!hasAlphaBg) {
+        for (let y = 0; y < workSize; y++) {
+          for (let x = 0; x < workSize; x++) {
+            if (x === 0 || x === workSize - 1 || y === 0 || y === workSize - 1) {
+              const idx = (y * workSize + x) * 4;
+              if (raw[idx + 3] >= 40) { bgR += raw[idx]; bgG += raw[idx + 1]; bgB += raw[idx + 2]; bgN++; }
+            }
+          }
+        }
+        if (bgN > 0) { bgR /= bgN; bgG /= bgN; bgB /= bgN; }
+      }
+
+      const norm = document.createElement('canvas');
+      norm.width = 16; norm.height = 16;
+      const nctx = norm.getContext('2d', { willReadFrequently: true });
+      nctx.drawImage(work, 0, 0, workSize, workSize, 0, 0, 16, 16);
+      const data = nctx.getImageData(0, 0, 16, 16).data;
+
+      const hist = new Array(15).fill(0);
+      let totalWeight = 0;
+      const gridR = new Array(16).fill(0), gridG = new Array(16).fill(0), gridB = new Array(16).fill(0), gridW = new Array(16).fill(0);
+
+      for (let y = 0; y < 16; y++) {
+        for (let x = 0; x < 16; x++) {
+          const idx = (y * 16 + x) * 4;
+          const r = data[idx], g = data[idx + 1], b = data[idx + 2], a = data[idx + 3];
+          if (a < 40) continue;
+          let weight = 1.0;
+          if (!hasAlphaBg) {
+            const bgDist = Math.hypot(r - bgR, g - bgG, b - bgB);
+            if (bgDist < 28) weight = 0.1;
+          }
+          const [h, s, v] = rgbToHsv(r, g, b);
+          if (s >= 0.22 && v >= 0.16) {
+            const cw = weight * (1.2 + s * 1.4);
+            hist[Math.min(11, Math.floor(h / 30))] += cw;
+            totalWeight += cw;
+          } else {
+            const nw = weight * 0.55;
+            hist[v < 0.28 ? 12 : (v < 0.72 ? 13 : 14)] += nw;
+            totalWeight += nw;
+          }
+          const cell = Math.floor(y / 4) * 4 + Math.floor(x / 4);
+          gridR[cell] += r * weight; gridG[cell] += g * weight; gridB[cell] += b * weight; gridW[cell] += weight;
+        }
+      }
+
+      const normHist = hist.map(v => totalWeight > 0 ? Math.round((v / totalWeight) * 100) : 0);
+      const grid = [];
+      for (let c = 0; c < 16; c++) {
+        if (gridW[c] > 0) grid.push(Math.round(gridR[c] / gridW[c]), Math.round(gridG[c] / gridW[c]), Math.round(gridB[c] / gridW[c]));
+        else grid.push(-1, -1, -1);
+      }
+      return { hist: normHist, grid };
+    }
+
+    async function analyzeArSnapshot(dataUrl, isCameraPhoto) {
+      if (!state.allPokemon.length) return;
+      const snap = document.getElementById('arSnapshotImg');
+      const overlay = document.getElementById('arOverlayBox');
+      snap.src = dataUrl;
+      snap.classList.remove('hidden');
+      overlay.classList.remove('hidden');
+      overlay.innerHTML = `
+        <div class="w-7 h-7 rounded-full border-[3px] border-dexNeon/30 border-t-dexNeon animate-spin mb-2"></div>
+        <div class="text-xs font-bold text-dexNeon">AR 本機特徵比對中...</div>
+      `;
+
+      const querySig = extractVisualSignature(document.getElementById('arCanvas'), isCameraPhoto);
+      loadCachedVisualIndex();
+      if (localVisualIndexMap.size < state.allPokemon.length * 0.85) {
+        const topBins = querySig.hist.map((v, b) => ({ b, v })).sort((a, b) => b.v - a.v).slice(0, 2).map(x => x.b);
+        const pTypes = new Set();
+        topBins.forEach(b => (BIN_TO_TYPES[b] || []).forEach(t => pTypes.add(t)));
+        const unindexed = state.allPokemon.filter(p => !localVisualIndexMap.has(p.id));
+        const queue = [...unindexed.filter(p => p.types.some(t => pTypes.has(t))), ...unindexed.filter(p => !p.types.some(t => pTypes.has(t)))];
+        const deadline = performance.now() + 1400;
+        for (let i = 0; i < queue.length; i += 48) {
+          if (performance.now() >= deadline && localVisualIndexMap.size >= 80) break;
+          await indexPokemonBatch(queue.slice(i, i + 48));
+        }
+      }
+
+      const scored = [];
+      for (const entry of localVisualIndexMap.values()) {
+        let inter = 0, qSum = 0, eSum = 0;
+        for (let b = 0; b < 15; b++) { inter += Math.min(querySig.hist[b], entry.h[b]); qSum += querySig.hist[b]; eSum += entry.h[b]; }
+        const hScore = (qSum && eSum) ? inter / Math.max(qSum, eSum) : 0;
+        let diff = 0, vc = 0;
+        for (let c = 0; c < 48; c += 3) {
+          if (querySig.grid[c] >= 0 && entry.g[c] >= 0) {
+            diff += Math.abs(querySig.grid[c] - entry.g[c]) + Math.abs(querySig.grid[c+1] - entry.g[c+1]) + Math.abs(querySig.grid[c+2] - entry.g[c+2]);
+            vc++;
+          }
+        }
+        const sScore = vc ? Math.max(0, 1 - diff / (vc * 765)) : 0;
+        scored.push({ id: entry.id, score: hScore * 0.65 + sScore * 0.35 });
+      }
+      scored.sort((a, b) => b.score - a.score);
+      const best = scored[0];
+      const bestPoke = best ? state.pokemonById.get(best.id) : null;
+
+      if (!bestPoke) {
+        overlay.innerHTML = `<div class="text-xs text-amber-300 font-bold">無法識別目標</div><button onclick="dismissArOverlay()" class="mt-2 px-3 py-1 rounded bg-white/15 text-[11px] font-bold">返回</button>`;
+        return;
+      }
+
+      const pct = Math.min(99, Math.round(best.score * 100));
+      selectPokemon(bestPoke.id, false);
+      overlay.innerHTML = `
+        <div class="flex items-center gap-3 bg-[#15171B]/95 border border-dexNeon/60 rounded-xl px-3.5 py-2 shadow-xl">
+          <img src="${getSpriteUrl(bestPoke.id)}" class="w-12 h-12 object-contain" />
+          <div class="text-left">
+            <div class="text-[10px] font-mono font-bold text-dexNeon">MATCHED · ${pct}%</div>
+            <div class="text-sm font-black text-white">${formatDexNum(bestPoke.speciesId)} ${bestPoke.zh}</div>
+          </div>
+          <button onclick="dismissArOverlay(); selectPokemon(${bestPoke.id}, true);" class="ml-2 px-2.5 py-1.5 rounded-lg bg-dexGold text-black text-[10px] font-extrabold">查看</button>
+          <button onclick="dismissArOverlay()" class="px-2 py-1.5 rounded-lg bg-white/10 text-white text-[10px] font-bold">✕</button>
+        </div>
+      `;
+    }
+
+    function dismissArOverlay() {
+      document.getElementById('arOverlayBox').classList.add('hidden');
+      document.getElementById('arSnapshotImg').classList.add('hidden');
+    }
+
+    /* =========================================================
+       10. TOAST, CLOCK & BOOTSTRAP
+       ========================================================= */
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toastEl');
+      el.textContent = msg;
+      el.classList.remove('opacity-0', 'translate-y-2');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        el.classList.remove('opacity-100', 'translate-y-0');
+      }, 2300);
+    }
+
+    function updateHudClock() {
+      const el = document.getElementById('arHudClock');
+      if (!el) return;
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      el.textContent = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+    }
+
+    document.getElementById('filterModal').addEventListener('click', (e) => {
+      if (e.target.id === 'filterModal') closeFilterModal();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateHudClock();
+      setInterval(updateHudClock, 1000);
+      loadAllPokemonData(false);
+    });
+  </script>
+</body>
+</html>
