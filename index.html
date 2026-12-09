@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <!-- Favicons: Marco icon (source: marco icon.png) -->
+  <link rel="icon" type="image/png" sizes="32x32" href="marco-icon-32.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="marco-icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="marco-icon-180.png" />
   <title>Marco Pokédex — 馬高  寶可夢圖鑑 (iPhone Duo)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -249,24 +253,46 @@
       animation: scanBeam 2.1s ease-in-out infinite;
     }
 
-    /* Bottom Adaptive Dock (#F5F5F7 Pokédex White) */
-    .adaptive-dock {
-      background: var(--dex-white);
-      color: #4B5563;
-      border-top: 1px solid rgba(0, 0, 0, 0.1);
-      padding-bottom: max(6px, var(--safe-bottom));
-      flex-shrink: 0;
-      z-index: 35;
-      box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.32);
+    /* Floating Bottom-Right Collapsible Icon Dock */
+    .fab-dock-wrap {
+      position: fixed;
+      right: 16px;
+      bottom: calc(16px + var(--safe-bottom));
+      z-index: 45;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
     }
-    .dock-item {
-      transition: color 0.15s ease, transform 0.15s ease;
+    .fab-menu-list {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      transform-origin: bottom right;
     }
-    .dock-item:active {
+    .fab-menu-list.collapsed {
+      opacity: 0;
+      transform: translateY(12px) scale(0.88);
+      pointer-events: none;
+    }
+    .fab-menu-list.expanded {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+    .fab-dock-item {
+      transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .fab-dock-item:active {
       transform: scale(0.92);
     }
-    .dock-item.active {
-      color: var(--dex-red);
+    .fab-dock-item.active .fab-icon-circle {
+      background: var(--dex-red);
+      color: #FFFFFF;
+      border-color: rgba(255, 255, 255, 0.45);
+      box-shadow: 0 0 16px rgba(200, 40, 40, 0.55);
     }
 
     /* 5.4" Cover Screen / Compact Single-Screen Mode (<= 719px) */
@@ -316,7 +342,7 @@
     <!-- ===================================================================
          1. CLASSIC POKÉDEX HARDWARE TOP HEADER (Stepped Red + Blue Lens + 3 LEDs)
          =================================================================== -->
-    <header class="pokedex-top-hardware select-none">
+    <header id="dexHeader" class="pokedex-top-hardware select-none">
       <div class="relative px-4 sm:px-5 pt-2.5 pb-2.5 flex items-center justify-between gap-3">
         <!-- Left: Classic Lens + 3 Indicator LEDs + Brand -->
         <div class="flex items-center gap-3 sm:gap-4 min-w-0">
@@ -353,10 +379,13 @@
             <span id="headerFilterDot" class="hidden w-2.5 h-2.5 rounded-full bg-[#DFAC3D] absolute top-1 right-1 ring-2 ring-[#C82828]"></span>
           </button>
 
-          <!-- Sync Refresh Button -->
-          <button onclick="forceRefreshData()" title="重新同步線上圖鑑資料" class="w-9 h-9 rounded-full bg-black/25 hover:bg-black/40 border border-white/15 flex items-center justify-center text-white active:scale-95 transition">
+          <!-- Sync Refresh Button (also toggles fullscreen; every press refreshes once) -->
+          <button id="refreshToggleBtn" onclick="toggleFullscreenAndRefresh()" title="進入全屏並刷新圖鑑資料" aria-label="全屏切換並刷新圖鑑資料" class="w-9 h-9 rounded-full bg-black/25 hover:bg-black/40 border border-white/15 flex items-center justify-center text-white active:scale-95 transition">
             <svg id="syncIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
           </button>
+
+          <!-- App version (top-right corner) -->
+          <span id="headerVersionBadge" class="app-version px-1.5 py-0.5 rounded-full bg-black/30 border border-white/20 text-[9px] font-mono font-bold text-white/75 leading-none tracking-tight">v0.1.3</span>
         </div>
       </div>
 
@@ -386,23 +415,13 @@
           <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-white/15 text-white/80 text-[10px] flex items-center justify-center hover:bg-white/25">✕</button>
         </div>
 
-        <!-- Filter Chips Row + Caught Progress Bar (Matches Mockup) -->
-        <div class="flex items-center justify-between gap-2 mb-3 shrink-0">
-          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-            <button onclick="applyQuickFilter('all')" data-qf="all" class="qf-chip px-3 py-1 rounded-full text-[11px] font-bold bg-[#383C46] text-white border border-white/15 shrink-0 transition">全部</button>
-            <button onclick="applyQuickFilter('kanto')" data-qf="kanto" class="qf-chip px-3 py-1 rounded-full text-[11px] font-semibold bg-[#252830] text-white/75 hover:text-white border border-white/8 shrink-0 transition">關都</button>
-            <button onclick="applyQuickFilter('gen1')" data-qf="gen1" class="qf-chip px-3 py-1 rounded-full text-[11px] font-semibold bg-[#252830] text-white/75 hover:text-white border border-white/8 shrink-0 transition">第一世代</button>
-            <button onclick="applyQuickFilter('fire')" data-qf="fire" class="qf-chip px-3 py-1 rounded-full text-[11px] font-semibold bg-[#252830] text-white/75 hover:text-white border border-white/8 shrink-0 transition">火屬性</button>
-            <button onclick="applyQuickFilter('forms')" data-qf="forms" class="qf-chip px-3 py-1 rounded-full text-[11px] font-semibold bg-[#252830] text-white/75 hover:text-white border border-white/8 shrink-0 transition">形態</button>
-          </div>
-
-          <!-- Caught Progress Pill -->
-          <button onclick="applyQuickFilter('caught')" title="切換已捕獲寶可夢" class="shrink-0 flex flex-col items-end gap-1 pl-1 group cursor-pointer">
-            <span id="caughtHeaderText" class="text-[10px] font-semibold text-white/75 group-hover:text-white whitespace-nowrap">已捕獲 (0/1025)</span>
-            <div class="w-20 h-1.5 bg-white/12 rounded-full overflow-hidden">
-              <div id="caughtHeaderBar" class="h-full bg-[#10B981] rounded-full transition-all duration-300" style="width: 0%"></div>
-            </div>
-          </button>
+        <!-- Filter Chips Row -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 mb-3 shrink-0">
+          <button onclick="applyQuickFilter('all')" data-qf="all" class="qf-chip px-3 py-1 rounded-full text-[11px] font-bold bg-[#383C46] text-white border border-white/15 shrink-0 transition">全部</button>
+          <button onclick="applyQuickFilter('kanto')" data-qf="kanto" class="qf-chip px-3 py-1 rounded-full text-[11px] font-semibold bg-[#252830] text-white/75 hover:text-white border border-white/8 shrink-0 transition">關都</button>
+          <button onclick="applyQuickFilter('gen1')" data-qf="gen1" class="qf-chip px-3 py-1 rounded-full text-[11px] font-semibold bg-[#252830] text-white/75 hover:text-white border border-white/8 shrink-0 transition">第一世代</button>
+          <button onclick="applyQuickFilter('fire')" data-qf="fire" class="qf-chip px-3 py-1 rounded-full text-[11px] font-semibold bg-[#252830] text-white/75 hover:text-white border border-white/8 shrink-0 transition">火屬性</button>
+          <button onclick="applyQuickFilter('forms')" data-qf="forms" class="qf-chip px-3 py-1 rounded-full text-[11px] font-semibold bg-[#252830] text-white/75 hover:text-white border border-white/8 shrink-0 transition">形態</button>
         </div>
 
         <!-- Embedded AR Scanner Live Module Card (Matches Mockup) -->
@@ -604,7 +623,10 @@
     <div id="tab-settings" class="hidden flex-1 min-h-0 scroll-area p-4 sm:p-6 bg-[#1C1E22]">
       <div class="max-w-5xl mx-auto space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <h2 class="text-xl font-black text-white">圖鑑設定與研究所工具 (Settings &amp; Lab)</h2>
+          <div class="flex items-center gap-2 min-w-0">
+            <h2 class="text-xl font-black text-white">圖鑑設定與研究所工具 (Settings &amp; Lab)</h2>
+            <span class="app-version px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-[10px] font-mono font-bold text-white/65">v0.1.3</span>
+          </div>
           <div class="flex items-center gap-1.5">
             <button onclick="switchSettingsSubtab('comparator')" data-set="comparator" class="set-subbtn px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#C82828] text-white transition">種族值比較器</button>
             <button onclick="switchSettingsSubtab('calculator')" data-set="calculator" class="set-subbtn px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#282B33] text-white/75 hover:text-white transition">能力值計算器</button>
@@ -616,41 +638,60 @@
     </div>
 
     <!-- ===================================================================
-         3. BOTTOM ADAPTIVE DOCK (#F5F5F7 Pokédex White — 5 Exact Mockup Tabs)
+         3. BOTTOM-RIGHT COLLAPSIBLE FLOATING ICON DOCK
          =================================================================== -->
-    <nav class="adaptive-dock">
-      <div class="max-w-3xl mx-auto grid grid-cols-5 items-center pt-2 pb-1 px-1">
-        <!-- 1. 圖鑑 Index -->
-        <button onclick="switchDockTab('index')" data-dock="index" class="dock-item active flex flex-col items-center justify-center gap-0.5 py-1">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H18a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6.5A2.5 2.5 0 0 1 4 19.5v-15zm3.5.5v14h10V5h-10zm2 3h6v2h-6V8zm0 4h6v2h-6v-2z"/></svg>
-          <span class="text-[10px] sm:text-[11px] font-bold">圖鑑 Index</span>
+    <div id="fabBackdrop" onclick="closeFabMenu()" class="hidden fixed inset-0 z-40 bg-black/35 backdrop-blur-[1px]"></div>
+
+    <nav class="fab-dock-wrap select-none" aria-label="功能選單">
+      <!-- Expandable Icon Buttons (Hidden until main button is tapped) -->
+      <div id="fabMenuList" class="fab-menu-list collapsed">
+        <!-- 1. 圖鑑 -->
+        <button onclick="selectDockFromFab('index')" data-dock="index" class="fab-dock-item active flex items-center gap-2.5 group focus:outline-none">
+          <span class="px-2.5 py-1 rounded-full bg-[#14161A]/90 border border-white/12 text-[11px] font-bold text-white shadow-lg">圖鑑</span>
+          <span class="fab-icon-circle w-11 h-11 rounded-full bg-[#24272E] border border-white/15 text-white/90 flex items-center justify-center shadow-xl group-hover:scale-105 transition">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H18a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6.5A2.5 2.5 0 0 1 4 19.5v-15zm3.5.5v14h10V5h-10zm2 3h6v2h-6V8zm0 4h6v2h-6v-2z"/></svg>
+          </span>
         </button>
 
-        <!-- 2. AR 掃描 Scan -->
-        <button onclick="switchDockTab('scan')" data-dock="scan" class="dock-item flex flex-col items-center justify-center gap-0.5 py-1">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2"/><path d="M4 16v2a2 2 0 0 0 2 2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M16 20h2a2 2 0 0 0 2-2v-2"/><circle cx="12" cy="12" r="3.2"/></svg>
-          <span class="text-[10px] sm:text-[11px] font-bold">AR 掃描 Scan</span>
+        <!-- 2. AR 掃描 -->
+        <button onclick="selectDockFromFab('scan')" data-dock="scan" class="fab-dock-item flex items-center gap-2.5 group focus:outline-none">
+          <span class="px-2.5 py-1 rounded-full bg-[#14161A]/90 border border-white/12 text-[11px] font-bold text-white shadow-lg">AR 掃描</span>
+          <span class="fab-icon-circle w-11 h-11 rounded-full bg-[#24272E] border border-white/15 text-white/90 flex items-center justify-center shadow-xl group-hover:scale-105 transition">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2"/><path d="M4 16v2a2 2 0 0 0 2 2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M16 20h2a2 2 0 0 0 2-2v-2"/><circle cx="12" cy="12" r="3.2"/></svg>
+          </span>
         </button>
 
-        <!-- 3. 我的隊伍 Team -->
-        <button onclick="switchDockTab('team')" data-dock="team" class="dock-item flex flex-col items-center justify-center gap-0.5 py-1 relative">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/></svg>
-          <span id="dockTeamBadge" class="hidden absolute top-0.5 right-[22%] min-w-[16px] h-4 px-1 rounded-full bg-[#C82828] text-white text-[9px] font-black flex items-center justify-center">0</span>
-          <span class="text-[10px] sm:text-[11px] font-bold">我的隊伍 Team</span>
+        <!-- 3. 我的隊伍 -->
+        <button onclick="selectDockFromFab('team')" data-dock="team" class="fab-dock-item flex items-center gap-2.5 group focus:outline-none">
+          <span class="px-2.5 py-1 rounded-full bg-[#14161A]/90 border border-white/12 text-[11px] font-bold text-white shadow-lg">我的隊伍</span>
+          <span class="fab-icon-circle relative w-11 h-11 rounded-full bg-[#24272E] border border-white/15 text-white/90 flex items-center justify-center shadow-xl group-hover:scale-105 transition">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/></svg>
+            <span id="dockTeamBadge" class="hidden absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-[#DFAC3D] text-black text-[9px] font-black flex items-center justify-center shadow">0</span>
+          </span>
         </button>
 
-        <!-- 4. 背包 Bag -->
-        <button onclick="switchDockTab('bag')" data-dock="bag" class="dock-item flex flex-col items-center justify-center gap-0.5 py-1">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/><line x1="9" y1="12" x2="15" y2="12"/></svg>
-          <span class="text-[10px] sm:text-[11px] font-bold">背包 Bag</span>
+        <!-- 4. 背包 -->
+        <button onclick="selectDockFromFab('bag')" data-dock="bag" class="fab-dock-item flex items-center gap-2.5 group focus:outline-none">
+          <span class="px-2.5 py-1 rounded-full bg-[#14161A]/90 border border-white/12 text-[11px] font-bold text-white shadow-lg">背包</span>
+          <span class="fab-icon-circle w-11 h-11 rounded-full bg-[#24272E] border border-white/15 text-white/90 flex items-center justify-center shadow-xl group-hover:scale-105 transition">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/><line x1="9" y1="12" x2="15" y2="12"/></svg>
+          </span>
         </button>
 
-        <!-- 5. 設定 Settings -->
-        <button onclick="switchDockTab('settings')" data-dock="settings" class="dock-item flex flex-col items-center justify-center gap-0.5 py-1">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-          <span class="text-[10px] sm:text-[11px] font-bold">設定 Settings</span>
+        <!-- 5. 設定 -->
+        <button onclick="selectDockFromFab('settings')" data-dock="settings" class="fab-dock-item flex items-center gap-2.5 group focus:outline-none">
+          <span class="px-2.5 py-1 rounded-full bg-[#14161A]/90 border border-white/12 text-[11px] font-bold text-white shadow-lg">設定</span>
+          <span class="fab-icon-circle w-11 h-11 rounded-full bg-[#24272E] border border-white/15 text-white/90 flex items-center justify-center shadow-xl group-hover:scale-105 transition">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </span>
         </button>
       </div>
+
+      <!-- Main Bottom-Right Floating Trigger Button -->
+      <button id="fabMainBtn" onclick="toggleFabMenu()" title="開啟功能選單" class="w-13 h-13 w-[52px] h-[52px] rounded-full bg-gradient-to-br from-[#DF3333] to-[#A61D1D] border-2 border-[#F5F5F7]/85 text-white shadow-[0_8px_24px_rgba(0,0,0,0.6)] flex items-center justify-center active:scale-90 transition-transform duration-200 focus:outline-none">
+        <svg id="fabIconOpen" class="w-6 h-6 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><circle cx="12" cy="12" r="2.8" fill="currentColor"/></svg>
+        <svg id="fabIconClose" class="hidden w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
     </nav>
   </div>
 
@@ -949,6 +990,8 @@
     /* =========================================================
        2. GLOBAL APPLICATION STATE
        ========================================================= */
+    const APP_VERSION = 'v0.1.3';
+
     const STORAGE_KEYS = {
       CACHE_V3:     'marco_pokedex_all_v3',
       CAUGHT:       'prodex_caught_ids_v1',
@@ -969,6 +1012,7 @@
       selectedPokemonId: 6,         // Default Charizard (#0006) matching mockup!
       detailShiny: false,
       activeDock: 'index',
+      fabOpen: false,
       bagSubtab: 'checklist',
       settingsSubtab: 'comparator',
       quickFilter: 'all',
@@ -1336,7 +1380,7 @@
       renderPokemonGrid(true);
       // Select Charizard (#0006) by default to match mockup, or first available
       const defaultId = state.pokemonById.has(6) ? 6 : (state.allPokemon[0] ? state.allPokemon[0].id : 1);
-      selectPokemon(defaultId, false);
+      selectPokemon(defaultId, false, false); // no Voice Dex auto-play until the first user gesture
       setTimeout(() => startBackgroundVisualIndexing(), 900);
     }
 
@@ -1350,11 +1394,96 @@
     }
 
     /* =========================================================
-       5. NAVIGATION: BOTTOM ADAPTIVE DOCK & 5.4" MOBILE VIEW
+       TOP-RIGHT REFRESH BUTTON
+       Press 1: enter fullscreen + refresh the dex data once.
+       Press 2: exit fullscreen + refresh again.
+       Every press always refreshes; fullscreen failures degrade gracefully
+       (e.g. iPhone Safari has no element fullscreen API).
        ========================================================= */
+    function getFullscreenElement() {
+      return document.fullscreenElement || document.webkitFullscreenElement || null;
+    }
+
+    async function enterAppFullscreen() {
+      const el = document.documentElement;
+      const req = el.requestFullscreen || el.webkitRequestFullscreen || el.webkitRequestFullScreen;
+      if (typeof req !== 'function') return false;
+      try { await req.call(el); return true; } catch (e) { return false; }
+    }
+
+    async function exitAppFullscreen() {
+      const exit = document.exitFullscreen || document.webkitExitFullscreen || document.webkitCancelFullScreen;
+      if (typeof exit !== 'function') return false;
+      try { await exit.call(document); return true; } catch (e) { return false; }
+    }
+
+    function syncFullscreenButtonUI() {
+      const btn = document.getElementById('refreshToggleBtn');
+      if (!btn) return;
+      const isFull = !!getFullscreenElement();
+      btn.title = isFull ? '退出全屏並刷新圖鑑資料' : '進入全屏並刷新圖鑑資料';
+      btn.setAttribute('aria-label', btn.title);
+    }
+
+    async function toggleFullscreenAndRefresh() {
+      const wasFull = !!getFullscreenElement();
+      const changed = wasFull ? await exitAppFullscreen() : await enterAppFullscreen();
+
+      if (changed) {
+        showToast(wasFull ? '已退出全屏模式，正在刷新圖鑑資料' : '已進入全屏模式，正在刷新圖鑑資料');
+      } else {
+        showToast(wasFull ? '已刷新圖鑑資料（此裝置不支援全屏 API）' : '正在刷新圖鑑資料（此裝置不支援全屏 API）');
+      }
+
+      syncFullscreenButtonUI();
+      forceRefreshData(); // always refresh once per press
+    }
+
+    document.addEventListener('fullscreenchange', syncFullscreenButtonUI);
+    document.addEventListener('webkitfullscreenchange', syncFullscreenButtonUI);
+
+    /* =========================================================
+       5. NAVIGATION: FLOATING CORNER DOCK & 5.4" MOBILE VIEW
+       ========================================================= */
+    function toggleFabMenu() {
+      state.fabOpen = !state.fabOpen;
+      const menu = document.getElementById('fabMenuList');
+      const bd = document.getElementById('fabBackdrop');
+      const icOpen = document.getElementById('fabIconOpen');
+      const icClose = document.getElementById('fabIconClose');
+      if (menu) {
+        menu.classList.toggle('expanded', state.fabOpen);
+        menu.classList.toggle('collapsed', !state.fabOpen);
+      }
+      if (bd) bd.classList.toggle('hidden', !state.fabOpen);
+      if (icOpen) icOpen.classList.toggle('hidden', state.fabOpen);
+      if (icClose) icClose.classList.toggle('hidden', !state.fabOpen);
+    }
+
+    function closeFabMenu() {
+      if (!state.fabOpen) return;
+      toggleFabMenu();
+    }
+
+    function selectDockFromFab(tabName) {
+      closeFabMenu();
+      switchDockTab(tabName);
+    }
+
     function isCoverScreen() {
       return window.innerWidth < 720;
     }
+
+    // Version badge sits in the top-right corner; only hidden on a phone-width detail view,
+    // where back + filter + refresh + version would crowd the header.
+    function syncHeaderVersionBadge() {
+      const badge = document.getElementById('headerVersionBadge');
+      if (!badge) return;
+      const ws = document.getElementById('tab-index');
+      const crowded = isCoverScreen() && state.activeDock === 'index' && ws && ws.dataset.mobileView === 'detail';
+      badge.classList.toggle('hidden', !!crowded);
+    }
+    window.addEventListener('resize', syncHeaderVersionBadge);
 
     function setMobileView(view) {
       const ws = document.getElementById('tab-index');
@@ -1366,17 +1495,21 @@
       }
       if (view === 'detail') {
         document.getElementById('detailPaneScroll').scrollTop = 0;
+      } else {
+        cancelVoiceDexPlayback(); // leaving the detail view stops the Voice Dex narration
       }
+      syncHeaderVersionBadge();
     }
 
     function switchDockTab(tabName) {
       state.activeDock = tabName;
+      if (tabName !== 'index') cancelVoiceDexPlayback(); // stop Voice Dex when leaving the detail view
       const tabs = ['index', 'scan', 'team', 'bag', 'settings'];
       for (const t of tabs) {
         const el = document.getElementById('tab-' + t);
         if (el) el.classList.toggle('hidden', t !== tabName);
       }
-      document.querySelectorAll('.dock-item').forEach(btn => {
+      document.querySelectorAll('.fab-dock-item').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.dock === tabName);
       });
 
@@ -1385,6 +1518,8 @@
         const ws = document.getElementById('tab-index');
         backBtn.classList.toggle('hidden', !(tabName === 'index' && isCoverScreen() && ws && ws.dataset.mobileView === 'detail'));
       }
+
+      syncHeaderVersionBadge();
 
       // Camera lifecycle management
       if (tabName === 'scan') {
@@ -1620,7 +1755,7 @@
     /* =========================================================
        7. RIGHT PANE: LIVE POKÉMON DETAIL + HEX RADAR + EVOLUTION + SKILLS
        ========================================================= */
-    function selectPokemon(pokemonId, openOnMobile = true) {
+    function selectPokemon(pokemonId, openOnMobile = true, autoVoice = true) {
       const p = state.pokemonById.get(pokemonId);
       if (!p) return;
       state.selectedPokemonId = pokemonId;
@@ -1639,11 +1774,20 @@
       }
 
       // Fetch rich live details (Traditional Chinese flavor text, evolution levels, moves) in background
-      enrichRichPokemonDetail(p).then(() => {
+      const enrichPromise = enrichRichPokemonDetail(p).catch(() => {});
+      enrichPromise.then(() => {
         if (state.selectedPokemonId === pokemonId) {
           renderDetailPane(p);
         }
       });
+
+      // Voice Dex: entering a Pokémon's detail auto-plays "cry + name + type(s) + the Pokédex text above the moves".
+      // autoVoice=false is used during boot so the browser does not block audio before the first user gesture.
+      if (autoVoice && state.voiceEnabled) {
+        playVoiceDex(pokemonId, { waitFor: enrichPromise });
+      } else if (autoVoice) {
+        cancelVoiceDexPlayback();
+      }
     }
 
     async function enrichRichPokemonDetail(p) {
@@ -1679,17 +1823,18 @@
             if (!res.ok) return;
             const sd = await res.json();
             const zhHantName = (sd.names || []).find(n => n.language?.name === 'zh-Hant');
-            const zhHansName = (sd.names || []).find(n => n.language?.name === 'zh-Hans');
             if (zhHantName && !p.isForm) p.zh = zhHantName.name;
 
             const zhGenus = (sd.genera || []).find(g => g.language?.name === 'zh-Hant')?.genus ||
-                            (sd.genera || []).find(g => g.language?.name === 'zh-Hans')?.genus || p.genus || '';
+                            (CURATED_LORE[p.speciesId] && CURATED_LORE[p.speciesId].genus) ||
+                            p.genus || '';
 
             const flavors = sd.flavor_text_entries || [];
-            const zhFlavor = flavors.find(f => f.language?.name === 'zh-Hant') ||
-                             flavors.find(f => f.language?.name === 'zh-Hans') ||
-                             flavors.find(f => f.language?.name === 'en');
-            const desc = zhFlavor ? zhFlavor.flavor_text.replace(/[\n\f\r]+/g, ' ').trim() : '';
+            const zhHantFlavors = flavors.filter(f => f.language?.name === 'zh-Hant');
+            const pickedZhHant = zhHantFlavors.length ? zhHantFlavors[zhHantFlavors.length - 1] : null;
+            const desc = pickedZhHant
+              ? pickedZhHant.flavor_text.replace(/[\n\f\r]+/g, ' ').replace(/\s+/g, ' ').trim()
+              : '';
 
             state.loreCache.set(p.speciesId, { genus: zhGenus, desc });
 
@@ -1784,6 +1929,32 @@
       return [...matched, ...extras].slice(0, 4);
     }
 
+    /* ---- Pokédex lore: ONE source of truth for the text above the moves ----
+       Used by BOTH the detail pane (card 6) and the Voice Dex narration,
+       so what you hear is always exactly what is displayed on screen. */
+    const STAT_NAMES_ZH = ['體力', '物理攻擊', '物理防禦', '特殊攻擊', '特殊防禦', '速度'];
+
+    function getDexLoreFor(p) {
+      const cached = state.loreCache.get(p.speciesId);
+      const curated = CURATED_LORE[p.speciesId];
+      const typeZhList = p.types.map(t => (TYPE_META[t] && TYPE_META[t].zh) || t).join('／');
+      const genus = (cached && cached.genus) || (curated && curated.genus) || p.genus || `${(TYPE_META[p.types[0]]?.zh || '')}屬性寶可夢`;
+      let topStatIdx = 0;
+      for (let i = 1; i < 6; i++) {
+        if ((p.stats[i] || 0) > (p.stats[topStatIdx] || 0)) topStatIdx = i;
+      }
+      const fallbackDesc = `${p.zh}是棲息於${GEN_NAMES[p.gen] || '寶可夢世界'}的${genus}，擁有${typeZhList}屬性。身長約 ${(p.height / 10).toFixed(1)} 公尺、體重 ${(p.weight / 10).toFixed(1)} 公斤，在對戰中尤其擅長發揮出色的${STAT_NAMES_ZH[topStatIdx]}能力（種族值合計 ${p.bst}）。`;
+      const desc = (cached && cached.desc) || (curated && curated.desc) || fallbackDesc;
+      return { genus, desc };
+    }
+
+    // Narration text: Pokémon name + type(s) + the exact Pokédex text shown above the moves
+    function buildVoiceDexSpeech(p) {
+      const typeStr = p.types.map(t => (TYPE_META[t] && TYPE_META[t].zh) || t).join('與');
+      const { desc } = getDexLoreFor(p);
+      return `${p.zh}，${typeStr}屬性。${desc}`;
+    }
+
     function renderDetailPane(p) {
       const container = document.getElementById('detailPaneContent');
       if (!container || !p) return;
@@ -1792,11 +1963,8 @@
       const isCaught = state.caughtIds.has(p.speciesId);
       const inTeam = state.teamIds.includes(p.id);
 
-      const cachedLore = state.loreCache.get(p.speciesId);
-      const curatedLore = CURATED_LORE[p.speciesId];
-      const genus = (cachedLore && cachedLore.genus) || p.genus || (curatedLore && curatedLore.genus) || `${(TYPE_META[p.types[0]]?.zh || '')}屬性寶可夢`;
-      const flavorText = (cachedLore && cachedLore.desc) || (curatedLore && curatedLore.desc) ||
-        `${p.zh}（${p.en.toUpperCase()}）是來自${GEN_NAMES[p.gen] || '寶可夢世界'}的${genus}，擁有總計 ${p.bst} 的優秀種族值潛力。`;
+      // Single source of truth: the exact Pokédex text shown above the moves (also narrated by Voice Dex)
+      const { genus, desc: flavorText } = getDexLoreFor(p);
 
       // Abilities localized display
       const abilityItems = (p.abilities && p.abilities.length ? p.abilities : [{ name: 'overgrow', hidden: false }]).map(a => {
@@ -1938,7 +2106,7 @@
         <div class="bg-[#23262C] rounded-2xl p-4 border border-white/8 space-y-3">
           <p class="text-xs sm:text-[13px] text-white/85 leading-relaxed">${flavorText}</p>
           <div class="pt-2 border-t border-white/8 space-y-2">
-            <div class="text-xs font-bold text-white/75">招式 / Skills</div>
+            <div class="text-xs font-bold text-white/75">代表招式</div>
             <div class="flex flex-wrap gap-2">
               ${skills.map(sk => {
                 const bg = (TYPE_META[sk.type] && TYPE_META[sk.type].color) || '#4B5563';
@@ -1982,38 +2150,87 @@
       if (p) renderDetailPane(p);
     }
 
-    // Voice Dex: Official Cry + Traditional Chinese Speech Synthesis!
-    function playVoiceDex(pokemonId) {
+    /* =====================================================================
+       VOICE DEX — auto-play when a Pokémon's detail opens:
+         official cry → Pokémon name → type(s) → the Pokédex text above the moves.
+       The 語音播報 button replays exactly the same content.
+       ===================================================================== */
+    let voiceSessionId = 0;
+    let activeCryAudio = null;
+
+    function cancelVoiceDexPlayback() {
+      voiceSessionId++;
+      if (activeCryAudio) {
+        try { activeCryAudio.pause(); } catch (e) {}
+        activeCryAudio = null;
+      }
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+    }
+
+    // iOS Safari only allows speech synthesis after a real user gesture, so warm it up once.
+    let speechUnlocked = false;
+    document.addEventListener('pointerdown', function unlockSpeechSynthesis() {
+      if (speechUnlocked || !('speechSynthesis' in window)) return;
+      speechUnlocked = true;
+      try {
+        const warm = new SpeechSynthesisUtterance(' ');
+        warm.volume = 0;
+        window.speechSynthesis.speak(warm);
+      } catch (e) {}
+    }, { once: true, passive: true });
+
+    function playVoiceDex(pokemonId, options = {}) {
       const p = state.pokemonById.get(pokemonId);
       if (!p) return;
 
-      // Play Official Cry
+      cancelVoiceDexPlayback();
+      const session = voiceSessionId;
+
+      // 1) Official cry — started synchronously inside the user gesture so browsers allow audio.
+      let cryFinished;
       try {
         const cry = new Audio(`https://raw.githubusercontent.com/PokeAPI/cries/main/cries/pokemon/latest/${p.id}.ogg`);
         cry.volume = 0.55;
-        cry.play().catch(() => {});
-      } catch (e) {}
+        activeCryAudio = cry;
+        cryFinished = new Promise(resolve => {
+          let done = false;
+          const finish = () => { if (done) return; done = true; resolve(); };
+          cry.addEventListener('ended', finish);
+          cry.addEventListener('error', finish);
+          setTimeout(finish, 6000); // never let a stuck cry block the narration
+          cry.play().catch(finish);
+        });
+      } catch (e) {
+        cryFinished = Promise.resolve();
+      }
 
-      // Speak Traditional Chinese Pokédex entry
-      if (state.voiceEnabled && 'speechSynthesis' in window) {
+      // 2) Narration — starts after the cry and after the live Pokédex text is ready (capped for slow networks).
+      const wordsReady = options.waitFor
+        ? Promise.race([Promise.resolve(options.waitFor).catch(() => {}), new Promise(r => setTimeout(r, 3000))])
+        : Promise.resolve();
+
+      Promise.all([cryFinished, wordsReady]).then(() => {
+        if (session !== voiceSessionId) return;        // a newer playback replaced this one
+        if (state.selectedPokemonId !== p.id) return;  // the user already moved on
+
+        if (!state.voiceEnabled || !('speechSynthesis' in window)) {
+          showToast(`🔊 正在播放 ${p.zh} 叫聲（語音播報已關閉）`);
+          return;
+        }
         try {
-          window.speechSynthesis.cancel();
-          const lore = state.loreCache.get(p.speciesId) || CURATED_LORE[p.speciesId];
-          const genus = (lore && lore.genus) || p.genus || '';
-          const typeStr = p.types.map(t => TYPE_META[t]?.zh || t).join('與');
-          const desc = (lore && lore.desc) || '';
-          const text = `${p.zh}，${genus}，${typeStr}屬性。${desc}`;
-          const utter = new SpeechSynthesisUtterance(text);
+          const latest = state.pokemonById.get(p.id) || p;
+          const utter = new SpeechSynthesisUtterance(buildVoiceDexSpeech(latest));
           utter.lang = 'zh-TW';
           utter.rate = 1.05;
+          window.speechSynthesis.cancel();
           window.speechSynthesis.speak(utter);
-          showToast(`🔊 語音播報：${p.zh}`);
+          showToast(`🔊 語音播報：${latest.zh}`);
         } catch (e) {
           showToast(`🔊 正在播放 ${p.zh} 叫聲`);
         }
-      } else {
-        showToast(`🔊 正在播放 ${p.zh} 叫聲`);
-      }
+      });
     }
 
     function openMovePopup(moveName) {
@@ -2398,9 +2615,9 @@
             <div class="flex items-center justify-between">
               <div>
                 <div class="text-sm font-bold text-white">Voice Dex 語音播報</div>
-                <div class="text-xs text-white/50">點擊語音播報時同步朗讀繁體中文圖鑑介紹</div>
+                <div class="text-xs text-white/50">點選寶可夢進入詳情時自動播放：叫聲＋名稱＋屬性＋招式上方的圖鑑文字；點按「語音播報」可重播</div>
               </div>
-              <input type="checkbox" ${state.voiceEnabled ? 'checked' : ''} onchange="state.voiceEnabled=this.checked; showToast(this.checked?'已開啟語音播報':'已改為僅播放叫聲')" class="w-5 h-5 accent-[#10B981]" />
+              <input type="checkbox" ${state.voiceEnabled ? 'checked' : ''} onchange="state.voiceEnabled=this.checked; if(!this.checked) cancelVoiceDexPlayback(); showToast(this.checked?'已開啟語音播報：進入詳情時自動朗讀':'已關閉自動朗讀：點按語音播報僅播放叫聲')" class="w-5 h-5 accent-[#10B981]" />
             </div>
             <div class="pt-3 border-t border-white/8 flex flex-wrap gap-3">
               <button onclick="forceRefreshData()" class="px-4 py-2 rounded-full bg-[#C82828] text-xs font-bold text-white">重新下載全世代線上圖鑑</button>
@@ -3131,6 +3348,9 @@
 
     function bootApp() {
       try {
+        // Keep every version badge in sync with the single APP_VERSION constant
+        document.querySelectorAll('.app-version').forEach(el => { el.textContent = APP_VERSION; });
+        syncFullscreenButtonUI();
         loadAllPokemonData(false);
       } catch (err) {
         console.error('Boot error:', err);
