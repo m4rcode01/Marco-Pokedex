@@ -1987,7 +1987,7 @@
 
           <!-- Voice Dex Button (Matches Mockup) -->
           <div class="flex flex-col items-end gap-1.5 shrink-0">
-            <button onclick="playVoiceDex(${p.id})" class="px-3 py-2 rounded-xl bg-[#2A2D36] hover:bg-[#353944] border border-white/12 flex items-center gap-2 text-left active:scale-95 transition shadow-md">
+            <button onclick="toggleVoiceDex(${p.id})" title="播放／停止語音播報" aria-label="播放或停止語音播報" class="px-3 py-2 rounded-xl bg-[#2A2D36] hover:bg-[#353944] border border-white/12 flex items-center gap-2 text-left active:scale-95 transition shadow-md">
               <svg class="w-4 h-4 text-[#DFAC3D] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
               <div class="leading-tight">
                 <div class="text-[11px] font-bold text-white">語音播報</div>
@@ -2131,9 +2131,11 @@
        ===================================================================== */
     let voiceSessionId = 0;
     let activeCryAudio = null;
+    let voicePlaybackActive = false; // true while the cry or the narration is playing
 
     function cancelVoiceDexPlayback() {
       voiceSessionId++;
+      voicePlaybackActive = false;
       if (activeCryAudio) {
         try { activeCryAudio.pause(); } catch (e) {}
         activeCryAudio = null;
@@ -2141,6 +2143,16 @@
       if ('speechSynthesis' in window) {
         try { window.speechSynthesis.cancel(); } catch (e) {}
       }
+    }
+
+    // The 語音播報 button is a toggle: playing → stop; stopped → play the same content.
+    function toggleVoiceDex(pokemonId) {
+      if (voicePlaybackActive) {
+        cancelVoiceDexPlayback();
+        showToast('🔇 已停止語音播報');
+        return;
+      }
+      playVoiceDex(pokemonId);
     }
 
     // iOS Safari only allows speech synthesis after a real user gesture, so warm it up once.
@@ -2201,6 +2213,7 @@
 
       cancelVoiceDexPlayback();
       const session = voiceSessionId;
+      voicePlaybackActive = true;
 
       // 1) Official cry — started synchronously inside the user gesture so browsers allow audio.
       let cryFinished;
@@ -2227,9 +2240,13 @@
 
       Promise.all([cryFinished, wordsReady]).then(() => {
         if (session !== voiceSessionId) return;        // a newer playback replaced this one
-        if (state.selectedPokemonId !== p.id) return;  // the user already moved on
+        if (state.selectedPokemonId !== p.id) {        // the user already moved on
+          voicePlaybackActive = false;
+          return;
+        }
 
         if (!state.voiceEnabled || !('speechSynthesis' in window)) {
+          voicePlaybackActive = false;
           showToast(`🔊 正在播放 ${p.zh} 叫聲（語音播報已關閉）`);
           return;
         }
@@ -2253,11 +2270,16 @@
             console.warn('[Voice Dex] 找不到瀏覽器內建粵語語音，改用備援中文語音朗讀。');
           }
 
+          const markDone = () => { if (session === voiceSessionId) voicePlaybackActive = false; };
+          utter.onend = markDone;
+          utter.onerror = markDone;
+
           utter.rate = 1.05;
           window.speechSynthesis.cancel();
           window.speechSynthesis.speak(utter);
           showToast(cantoVoice ? `🔊 粵語語音播報：${latest.zh}` : `🔊 語音播報：${latest.zh}`);
         } catch (e) {
+          voicePlaybackActive = false;
           showToast(`🔊 正在播放 ${p.zh} 叫聲`);
         }
       });
@@ -2645,7 +2667,7 @@
             <div class="flex items-center justify-between">
               <div>
                 <div class="text-sm font-bold text-white">Voice Dex 語音播報</div>
-                <div class="text-xs text-white/50">點選寶可夢進入詳情時自動播放：叫聲＋名稱＋屬性＋招式上方的圖鑑文字（使用瀏覽器內建粵語語音朗讀）；點按「語音播報」可重播</div>
+                <div class="text-xs text-white/50">點選寶可夢進入詳情時自動播放：叫聲＋名稱＋屬性＋招式上方的圖鑑文字（使用瀏覽器內建粵語語音朗讀）；點按「語音播報」可重播，播放中再按可停止</div>
               </div>
               <input type="checkbox" ${state.voiceEnabled ? 'checked' : ''} onchange="state.voiceEnabled=this.checked; if(!this.checked) cancelVoiceDexPlayback(); showToast(this.checked?'已開啟語音播報：進入詳情時自動朗讀':'已關閉自動朗讀：點按語音播報僅播放叫聲')" class="w-5 h-5 accent-[#10B981]" />
             </div>
