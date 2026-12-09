@@ -2190,6 +2190,46 @@
       } catch (e) {}
     }, { once: true, passive: true });
 
+    /* ---- Cantonese (粵語) voice for Voice Dex narration ----
+       Prefer the browser/OS built-in zh-HK (or yue) voice; fall back to any Chinese voice. */
+    let cantoneseVoiceCache = null;
+    let cantoneseVoiceResolved = false;
+
+    function isCantoneseVoice(v) {
+      if (!v) return false;
+      const lang = String(v.lang || '').replace('_', '-').toLowerCase();
+      if (lang === 'zh-hk' || lang === 'yue' || lang.startsWith('yue-')) return true;
+      return /cantonese|粵語|粵|廣東話|hong\s*kong|sinji/i.test(v.name || '');
+    }
+
+    function pickCantoneseVoice() {
+      if (!('speechSynthesis' in window)) return null;
+      if (cantoneseVoiceResolved) return cantoneseVoiceCache;
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (!voices.length) return null; // Chrome fills the voice list asynchronously
+      cantoneseVoiceCache = voices.find(isCantoneseVoice) || null;
+      cantoneseVoiceResolved = true;
+      return cantoneseVoiceCache;
+    }
+
+    function pickChineseVoiceFallback() {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      return voices.find(v => /^zh/i.test(String(v.lang || '').replace('_', '-'))) || null;
+    }
+
+    if ('speechSynthesis' in window) {
+      // Prime the voice list and refresh the cache when the browser reports changes.
+      pickCantoneseVoice();
+      try {
+        window.speechSynthesis.addEventListener('voiceschanged', () => {
+          cantoneseVoiceResolved = false;
+          cantoneseVoiceCache = null;
+          pickCantoneseVoice();
+        });
+      } catch (e) {}
+    }
+
     function playVoiceDex(pokemonId, options = {}) {
       const p = state.pokemonById.get(pokemonId);
       if (!p) return;
@@ -2231,11 +2271,27 @@
         try {
           const latest = state.pokemonById.get(p.id) || p;
           const utter = new SpeechSynthesisUtterance(buildVoiceDexSpeech(latest));
-          utter.lang = 'zh-TW';
+
+          // Use the browser's built-in Cantonese voice (zh-HK / yue); fall back to any Chinese voice.
+          const cantoVoice = pickCantoneseVoice();
+          if (cantoVoice) {
+            utter.voice = cantoVoice;
+            utter.lang = cantoVoice.lang || 'zh-HK';
+          } else {
+            const zhVoice = pickChineseVoiceFallback();
+            if (zhVoice) {
+              utter.voice = zhVoice;
+              utter.lang = zhVoice.lang || 'zh-TW';
+            } else {
+              utter.lang = 'zh-HK';
+            }
+            console.warn('[Voice Dex] 找不到瀏覽器內建粵語語音，改用備援中文語音朗讀。');
+          }
+
           utter.rate = 1.05;
           window.speechSynthesis.cancel();
           window.speechSynthesis.speak(utter);
-          showToast(`🔊 語音播報：${latest.zh}`);
+          showToast(cantoVoice ? `🔊 粵語語音播報：${latest.zh}` : `🔊 語音播報：${latest.zh}`);
         } catch (e) {
           showToast(`🔊 正在播放 ${p.zh} 叫聲`);
         }
@@ -2624,7 +2680,7 @@
             <div class="flex items-center justify-between">
               <div>
                 <div class="text-sm font-bold text-white">Voice Dex 語音播報</div>
-                <div class="text-xs text-white/50">點選寶可夢進入詳情時自動播放：叫聲＋名稱＋屬性＋招式上方的圖鑑文字；點按「語音播報」可重播</div>
+                <div class="text-xs text-white/50">點選寶可夢進入詳情時自動播放：叫聲＋名稱＋屬性＋招式上方的圖鑑文字（使用瀏覽器內建粵語語音朗讀）；點按「語音播報」可重播</div>
               </div>
               <input type="checkbox" ${state.voiceEnabled ? 'checked' : ''} onchange="state.voiceEnabled=this.checked; if(!this.checked) cancelVoiceDexPlayback(); showToast(this.checked?'已開啟語音播報：進入詳情時自動朗讀':'已關閉自動朗讀：點按語音播報僅播放叫聲')" class="w-5 h-5 accent-[#10B981]" />
             </div>
