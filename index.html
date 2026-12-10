@@ -385,7 +385,7 @@
           </button>
 
           <!-- App version (top-right corner) -->
-          <span id="headerVersionBadge" class="app-version px-1.5 py-0.5 rounded-full bg-black/30 border border-white/20 text-[9px] font-mono font-bold text-white/75 leading-none tracking-tight">v0.1.6</span>
+          <span id="headerVersionBadge" class="app-version px-1.5 py-0.5 rounded-full bg-black/30 border border-white/20 text-[9px] font-mono font-bold text-white/75 leading-none tracking-tight">v0.1.7</span>
         </div>
       </div>
 
@@ -585,7 +585,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-2 min-w-0">
             <h2 class="text-xl font-black text-white">圖鑑設定與研究所工具 (Settings &amp; Lab)</h2>
-            <span class="app-version px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-[10px] font-mono font-bold text-white/65">v0.1.6</span>
+            <span class="app-version px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-[10px] font-mono font-bold text-white/65">v0.1.7</span>
           </div>
           <div class="flex items-center gap-1.5">
             <button onclick="switchSettingsSubtab('comparator')" data-set="comparator" class="set-subbtn px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#C82828] text-white transition">種族值比較器</button>
@@ -950,7 +950,7 @@
     /* =========================================================
        2. GLOBAL APPLICATION STATE
        ========================================================= */
-    const APP_VERSION = 'v0.1.6';
+    const APP_VERSION = 'v0.1.7';
 
     const STORAGE_KEYS = {
       CACHE_V3:     'rima_pokedex_all_v3',
@@ -2132,16 +2132,43 @@
     let voiceSessionId = 0;
     let activeCryAudio = null;
     let voicePlaybackActive = false; // true while the cry or the narration is playing
+    let voiceSafetyTimer = null;
+    let activeUtterance = null; // strong reference: some browsers GC queued utterances
+    let voiceNarrationStarted = false; // true once a narration has actually started
+    let lastSpeechWarmUp = 0;
+    let warmUpUtteranceRef = null; // the near-silent priming utterance
+    let warmUpPlaying = false;
+
+    // Safari (iPhone / iPad / Mac) only allows speechSynthesis.speak() from inside a
+    // user-gesture call stack unless the engine was first "unlocked" during a gesture.
+    // Chromium does not enforce this. A volume = 0 priming utterance does NOT unlock
+    // iOS Safari (it is dropped), so warmUpSpeechEngine() below uses volume 0.01.
+    const IS_WEBKIT_ENGINE = /AppleWebKit/i.test(navigator.userAgent) &&
+      !/Chrome|Chromium|CriOS|Edg|OPR|Android/i.test(navigator.userAgent);
+
+    // True while the only thing playing is the priming utterance (it must not be
+    // cancelled: cancelling it would discard the "trusted speech session").
+    function onlyWarmUpIsPlaying() {
+      return warmUpPlaying && !!warmUpUtteranceRef && activeUtterance === warmUpUtteranceRef;
+    }
 
     function cancelVoiceDexPlayback() {
       voiceSessionId++;
       voicePlaybackActive = false;
+      clearTimeout(voiceSafetyTimer);
       if (activeCryAudio) {
         try { activeCryAudio.pause(); } catch (e) {}
         activeCryAudio = null;
       }
+      const warmUpOnly = onlyWarmUpIsPlaying();
+      activeUtterance = null;
       if ('speechSynthesis' in window) {
-        try { window.speechSynthesis.cancel(); } catch (e) {}
+        const synth = window.speechSynthesis;
+        // Only cancel when something is actually queued: WebKit drops utterances
+        // queued right after cancel() (WebKit bug 238189), so avoid pointless cancels.
+        try {
+          if ((synth.speaking || synth.pending) && !warmUpOnly) synth.cancel();
+        } catch (e) {}
       }
     }
 
@@ -2155,17 +2182,42 @@
       playVoiceDex(pokemonId);
     }
 
-    // iOS Safari only allows speech synthesis after a real user gesture, so warm it up once.
-    let speechUnlocked = false;
-    document.addEventListener('pointerdown', function unlockSpeechSynthesis() {
-      if (speechUnlocked || !('speechSynthesis' in window)) return;
-      speechUnlocked = true;
+    /* iOS Safari only allows speech synthesis after a real user gesture, so the engine
+       must be primed INSIDE the gesture. A volume = 0 / whitespace utterance is dropped
+       by iOS WebKit without unlocking anything, so use a real but near-silent (volume
+       0.01) Chinese utterance at a very high rate: it lasts a few milliseconds and is
+       effectively inaudible, yet it creates the browser's "trusted speech session". */
+    function warmUpSpeechEngine() {
+      if (!('speechSynthesis' in window)) return;
+      if (!IS_WEBKIT_ENGINE) return; // Chromium does not gate speech behind user gestures
+      if (Date.now() - lastSpeechWarmUp < 700) return;
+      lastSpeechWarmUp = Date.now();
       try {
-        const warm = new SpeechSynthesisUtterance(' ');
-        warm.volume = 0;
+        const warm = new SpeechSynthesisUtterance('你好');
+        warm.lang = 'zh-HK';
+        warm.volume = 0.01;
+        warm.rate = 10;
+        const voice = pickCantoneseVoice() || pickChineseVoiceFallback();
+        if (voice) { warm.voice = voice; warm.lang = voice.lang || warm.lang; }
+        warm.onstart = () => { warmUpPlaying = true; };
+        warm.onend = () => { warmUpPlaying = false; };
+        warm.onerror = () => { warmUpPlaying = false; };
+        warmUpUtteranceRef = warm;
+        activeUtterance = warm; // keep a reference so the utterance is not collected
         window.speechSynthesis.speak(warm);
       } catch (e) {}
-    }, { once: true, passive: true });
+    }
+
+    if ('speechSynthesis' in window) {
+      // Re-prime on every gesture until a narration has really started; this also
+      // recovers when the very first warm-up attempt was ignored by the browser.
+      document.addEventListener('pointerdown', function warmSpeechOnGesture() {
+        if (!voiceNarrationStarted) warmUpSpeechEngine();
+      }, { passive: true });
+      document.addEventListener('keydown', function warmSpeechOnKeyGesture() {
+        if (!voiceNarrationStarted) warmUpSpeechEngine();
+      }, { passive: true });
+    }
 
     /* ---- Cantonese (粵語) voice for Voice Dex narration ----
        Prefer the browser/OS built-in zh-HK (or yue) voice; fall back to any Chinese voice. */
@@ -2184,7 +2236,15 @@
       if (cantoneseVoiceResolved) return cantoneseVoiceCache;
       const voices = window.speechSynthesis.getVoices() || [];
       if (!voices.length) return null; // Chrome fills the voice list asynchronously
-      cantoneseVoiceCache = voices.find(isCantoneseVoice) || null;
+      const canto = voices.filter(isCantoneseVoice).sort((a, b) => {
+        // Prefer on-device voices: remote (e.g. Google) voices can fail silently when
+        // their network request is blocked, which leaves the narration completely mute.
+        const local = v => (v.localService ? 1 : 0);
+        if (local(a) !== local(b)) return local(b) - local(a);
+        const exact = v => (/^zh[-_]hk$/i.test(v.lang) ? 1 : 0);
+        return exact(b) - exact(a);
+      });
+      cantoneseVoiceCache = canto[0] || null;
       cantoneseVoiceResolved = true;
       return cantoneseVoiceCache;
     }
@@ -2192,7 +2252,9 @@
     function pickChineseVoiceFallback() {
       if (!('speechSynthesis' in window)) return null;
       const voices = window.speechSynthesis.getVoices() || [];
-      return voices.find(v => /^zh/i.test(String(v.lang || '').replace('_', '-'))) || null;
+      const zh = voices.filter(v => /^zh/i.test(String(v.lang || '').replace('_', '-')))
+        .sort((a, b) => ((b.localService ? 1 : 0) - (a.localService ? 1 : 0)));
+      return zh[0] || null;
     }
 
     if ('speechSynthesis' in window) {
@@ -2203,8 +2265,151 @@
           cantoneseVoiceResolved = false;
           cantoneseVoiceCache = null;
           pickCantoneseVoice();
+          refreshVoiceEngineInfo();
         });
       } catch (e) {}
+    }
+
+    function pickNarrationVoice() {
+      const canto = pickCantoneseVoice();
+      if (canto) return { voice: canto, lang: canto.lang || 'zh-HK', cantonese: true };
+      const zh = pickChineseVoiceFallback();
+      if (zh) return { voice: zh, lang: zh.lang || 'zh-TW', cantonese: false };
+      return { voice: null, lang: 'zh-HK', cantonese: false };
+    }
+
+    function voiceEngineDescription() {
+      if (!('speechSynthesis' in window)) return '此瀏覽器不支援語音朗讀';
+      const { voice, cantonese } = pickNarrationVoice();
+      return voice ? `${voice.name}（${voice.lang}）${cantonese ? '・粵語' : ''}` : '找不到中文／粵語語音';
+    }
+
+    function refreshVoiceEngineInfo() {
+      const el = document.getElementById('voiceEngineInfo');
+      if (el) el.textContent = `目前朗讀語音：${voiceEngineDescription()}`;
+    }
+
+    /* Speak the Voice Dex narration ("name + type(s) + the Pokédex text").
+       This runs after the cry, i.e. asynchronously. The speech engine has already
+       been primed inside the user gesture by warmUpSpeechEngine(), which is what
+       makes iOS Safari accept a speech call outside the gesture stack. */
+    function speakVoiceDexNarration(session, p) {
+      const synth = window.speechSynthesis;
+      const text = buildVoiceDexSpeech(p);
+      const { voice, lang, cantonese } = pickNarrationVoice();
+      const warmUpOnly = onlyWarmUpIsPlaying(); // decide before activeUtterance is replaced
+
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = lang;
+      if (voice) utter.voice = voice;
+      utter.rate = 1.0;
+      activeUtterance = utter; // keep a strong reference
+
+      let started = false;
+      let finished = false;
+      let retryTimers = [];
+
+      const clearTimers = () => {
+        clearTimeout(voiceSafetyTimer);
+        retryTimers.forEach(t => clearTimeout(t));
+        retryTimers = [];
+      };
+      const finish = () => {
+        if (finished) return;
+        finished = true;
+        clearTimers();
+        if (session === voiceSessionId) voicePlaybackActive = false;
+      };
+
+      utter.onstart = () => {
+        started = true;
+        voiceNarrationStarted = true;
+        if (session === voiceSessionId) {
+          showToast(`🔊 ${cantonese ? '粵語' : ''}語音播報（${voice ? voice.name : '預設語音'}）：${p.zh}`);
+        }
+      };
+      utter.onend = finish;
+      utter.onerror = ev => {
+        console.warn('[Voice Dex] 語音朗讀失敗：', ev && ev.error);
+        if (session === voiceSessionId) {
+          showToast(`🔈 語音朗讀未能開始（${(ev && ev.error) || 'unknown'}）：請按「語音播報」重試`);
+        }
+        finish();
+      };
+
+      const speakNow = () => {
+        try { synth.resume(); } catch (e) {}
+        try {
+          synth.speak(utter);
+        } catch (e) {
+          console.warn('[Voice Dex] speak() 例外：', e);
+          finish();
+          return;
+        }
+        // Watchdog 1: iOS ignores programmatic speech silently (no events at all) when
+        // the engine was never unlocked - retry once with the generic Chinese voice.
+        retryTimers.push(setTimeout(() => {
+          if (started || finished) return;
+          console.warn('[Voice Dex] 朗讀 1.5 秒內未開始，改用備援語音重試一次');
+          try { synth.cancel(); } catch (e) {}
+          retryTimers.push(setTimeout(() => {
+            if (started || finished) return;
+            const retry = new SpeechSynthesisUtterance(text);
+            retry.lang = 'zh-HK';
+            retry.rate = 1.0;
+            const zh = pickChineseVoiceFallback();
+            if (zh) { retry.voice = zh; retry.lang = zh.lang || 'zh-HK'; }
+            activeUtterance = retry;
+            retry.onstart = () => { started = true; voiceNarrationStarted = true; };
+            retry.onend = finish;
+            retry.onerror = finish;
+            try { synth.speak(retry); } catch (e) { finish(); }
+            retryTimers.push(setTimeout(() => {
+              if (started || finished) return;
+              if (session === voiceSessionId) {
+                showToast('🔈 語音未能啟動：請關閉 iPhone 靜音鍵，並於「設定 → 輔助使用 → 朗讀內容」安裝粵語語音；亦可按「測試語音」檢查');
+              }
+              finish();
+            }, 2600));
+          }, 260));
+        }, 1500));
+      };
+
+      // WebKit bug 238189: an utterance queued immediately after cancel() may never
+      // start, and cancelling the near-silent priming utterance would throw away the
+      // "trusted speech session". The queue was already cleared before the cry, so
+      // only clear it here when real speech is still speaking/pending.
+      if ((synth.speaking || synth.pending) && !warmUpOnly) {
+        try { synth.cancel(); } catch (e) {}
+        retryTimers.push(setTimeout(speakNow, 260));
+      } else {
+        speakNow();
+      }
+
+      // Watchdog 2: if no event ever arrives, release the "playing" state anyway.
+      const estimatedMs = Math.min(60000, 3000 + text.length * 380);
+      voiceSafetyTimer = setTimeout(() => {
+        if (!finished) {
+          console.warn('[Voice Dex] 朗讀結束事件未觸發，重設播放狀態');
+          finish();
+        }
+      }, estimatedMs);
+    }
+
+    /* Settings → 測試語音. Runs entirely inside the click gesture, so it also works
+       on iOS where auto-narration can be blocked by Safari's gesture rules. */
+    function testVoiceDex() {
+      if (!('speechSynthesis' in window)) { showToast('此瀏覽器不支援語音朗讀'); return; }
+      warmUpSpeechEngine();
+      const { voice, lang, cantonese } = pickNarrationVoice();
+      const utter = new SpeechSynthesisUtterance('皮卡丘，電屬性。這是一段語音測試，如果你聽到這段話，表示語音播報正常。');
+      utter.lang = lang;
+      if (voice) utter.voice = voice;
+      utter.rate = 1.0;
+      activeUtterance = utter;
+      utter.onstart = () => showToast(`🔊 測試朗讀中（${voice ? voice.name : '預設語音'}，${cantonese ? '粵語' : '中文'}）`);
+      utter.onerror = ev => showToast(`🔈 測試失敗：${(ev && ev.error) || 'unknown'}`);
+      try { window.speechSynthesis.speak(utter); } catch (e) { showToast('🔈 無法呼叫語音朗讀'); }
     }
 
     function playVoiceDex(pokemonId, options = {}) {
@@ -2214,6 +2419,7 @@
       cancelVoiceDexPlayback();
       const session = voiceSessionId;
       voicePlaybackActive = true;
+      warmUpSpeechEngine(); // must run inside this gesture so iOS Safari unlocks speech
 
       // 1) Official cry — started synchronously inside the user gesture so browsers allow audio.
       let cryFinished;
@@ -2250,38 +2456,8 @@
           showToast(`🔊 正在播放 ${p.zh} 叫聲（語音播報已關閉）`);
           return;
         }
-        try {
-          const latest = state.pokemonById.get(p.id) || p;
-          const utter = new SpeechSynthesisUtterance(buildVoiceDexSpeech(latest));
-
-          // Use the browser's built-in Cantonese voice (zh-HK / yue); fall back to any Chinese voice.
-          const cantoVoice = pickCantoneseVoice();
-          if (cantoVoice) {
-            utter.voice = cantoVoice;
-            utter.lang = cantoVoice.lang || 'zh-HK';
-          } else {
-            const zhVoice = pickChineseVoiceFallback();
-            if (zhVoice) {
-              utter.voice = zhVoice;
-              utter.lang = zhVoice.lang || 'zh-TW';
-            } else {
-              utter.lang = 'zh-HK';
-            }
-            console.warn('[Voice Dex] 找不到瀏覽器內建粵語語音，改用備援中文語音朗讀。');
-          }
-
-          const markDone = () => { if (session === voiceSessionId) voicePlaybackActive = false; };
-          utter.onend = markDone;
-          utter.onerror = markDone;
-
-          utter.rate = 1.05;
-          window.speechSynthesis.cancel();
-          window.speechSynthesis.speak(utter);
-          showToast(cantoVoice ? `🔊 粵語語音播報：${latest.zh}` : `🔊 語音播報：${latest.zh}`);
-        } catch (e) {
-          voicePlaybackActive = false;
-          showToast(`🔊 正在播放 ${p.zh} 叫聲`);
-        }
+        const latest = state.pokemonById.get(p.id) || p;
+        speakVoiceDexNarration(session, latest);
       });
     }
 
@@ -2664,19 +2840,22 @@
       } else {
         box.innerHTML = `
           <div class="bg-[#23262C] rounded-2xl p-5 border border-white/8 space-y-4">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-3">
               <div>
                 <div class="text-sm font-bold text-white">Voice Dex 語音播報</div>
                 <div class="text-xs text-white/50">點選寶可夢進入詳情時自動播放：叫聲＋名稱＋屬性＋招式上方的圖鑑文字（使用瀏覽器內建粵語語音朗讀）；點按「語音播報」可重播，播放中再按可停止</div>
+                <div id="voiceEngineInfo" class="text-[11px] text-[#10B981] mt-1">目前朗讀語音：偵測中…</div>
               </div>
-              <input type="checkbox" ${state.voiceEnabled ? 'checked' : ''} onchange="state.voiceEnabled=this.checked; if(!this.checked) cancelVoiceDexPlayback(); showToast(this.checked?'已開啟語音播報：進入詳情時自動朗讀':'已關閉自動朗讀：點按語音播報僅播放叫聲')" class="w-5 h-5 accent-[#10B981]" />
+              <input type="checkbox" ${state.voiceEnabled ? 'checked' : ''} onchange="state.voiceEnabled=this.checked; if(!this.checked) cancelVoiceDexPlayback(); showToast(this.checked?'已開啟語音播報：進入詳情時自動朗讀':'已關閉自動朗讀：點按語音播報僅播放叫聲')" class="w-5 h-5 accent-[#10B981] shrink-0" />
             </div>
             <div class="pt-3 border-t border-white/8 flex flex-wrap gap-3">
+              <button onclick="testVoiceDex()" class="px-4 py-2 rounded-full bg-[#10B981] text-xs font-bold text-black">測試語音</button>
               <button onclick="forceRefreshData()" class="px-4 py-2 rounded-full bg-[#C82828] text-xs font-bold text-white">重新下載全世代線上圖鑑</button>
               <button onclick="clearVisualIndexCache()" class="px-4 py-2 rounded-full bg-white/10 hover:bg-white/15 text-xs font-bold text-white">清除 AR 視覺索引快取</button>
             </div>
           </div>
         `;
+        refreshVoiceEngineInfo();
       }
     }
 
