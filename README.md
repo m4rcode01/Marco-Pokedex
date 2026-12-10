@@ -1,6 +1,6 @@
-# Marco Pokédex · 馬高寶可夢圖鑑
+# Rima Pokédex · Rima 寶可夢圖鑑
 
-![Marco Pokédex icon](marco-icon-192.png)
+![Rima Pokédex icon](marco-icon-192.png)
 
 以單一 HTML 打造的擬真「寶可夢圖鑑機」網頁 App，支援 iPhone Duo 雙螢幕（7.6 吋雙欄）與 5.4 吋封面螢幕自適應版面；收錄全國圖鑑 1,025 隻寶可夢與 326 種形態。
 
