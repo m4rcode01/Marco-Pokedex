@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <!-- Favicons: Rima Pokédex icon (source: marco icon.png) -->
-  <link rel="icon" type="image/png" sizes="32x32" href="marco-icon-32.png" />
-  <link rel="icon" type="image/png" sizes="192x192" href="marco-icon-192.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="marco-icon-180.png" />
+  <!-- Favicons: Rima Pokédex icon (source: marco icon.png)；?v= 版本參數用於強制瀏覽器更新快取 -->
+  <link rel="icon" type="image/png" sizes="32x32" href="marco-icon-32.png?v=0.1.6" />
+  <link rel="icon" type="image/png" sizes="192x192" href="marco-icon-192.png?v=0.1.6" />
+  <link rel="apple-touch-icon" sizes="180x180" href="marco-icon-180.png?v=0.1.6" />
   <title>Rima Pokédex — Rima  寶可夢圖鑑 (iPhone Duo)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -385,7 +385,7 @@
           </button>
 
           <!-- App version (top-right corner) -->
-          <span id="headerVersionBadge" class="app-version px-1.5 py-0.5 rounded-full bg-black/30 border border-white/20 text-[9px] font-mono font-bold text-white/75 leading-none tracking-tight">v0.1.5</span>
+          <span id="headerVersionBadge" class="app-version px-1.5 py-0.5 rounded-full bg-black/30 border border-white/20 text-[9px] font-mono font-bold text-white/75 leading-none tracking-tight">v0.1.6</span>
         </div>
       </div>
 
@@ -585,7 +585,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-2 min-w-0">
             <h2 class="text-xl font-black text-white">圖鑑設定與研究所工具 (Settings &amp; Lab)</h2>
-            <span class="app-version px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-[10px] font-mono font-bold text-white/65">v0.1.5</span>
+            <span class="app-version px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-[10px] font-mono font-bold text-white/65">v0.1.6</span>
           </div>
           <div class="flex items-center gap-1.5">
             <button onclick="switchSettingsSubtab('comparator')" data-set="comparator" class="set-subbtn px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#C82828] text-white transition">種族值比較器</button>
@@ -950,7 +950,7 @@
     /* =========================================================
        2. GLOBAL APPLICATION STATE
        ========================================================= */
-    const APP_VERSION = 'v0.1.5';
+    const APP_VERSION = 'v0.1.6';
 
     const STORAGE_KEYS = {
       CACHE_V3:     'rima_pokedex_all_v3',
