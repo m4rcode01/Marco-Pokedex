@@ -2139,12 +2139,16 @@
     let warmUpUtteranceRef = null; // the near-silent priming utterance
     let warmUpPlaying = false;
 
-    // Safari (iPhone / iPad / Mac) only allows speechSynthesis.speak() from inside a
+    // Safari (iOS / iPadOS / Mac) only allows speechSynthesis.speak() from inside a
     // user-gesture call stack unless the engine was first "unlocked" during a gesture.
     // Chromium does not enforce this. A volume = 0 priming utterance does NOT unlock
     // iOS Safari (it is dropped), so warmUpSpeechEngine() below uses volume 0.01.
-    const IS_WEBKIT_ENGINE = /AppleWebKit/i.test(navigator.userAgent) &&
-      !/Chrome|Chromium|CriOS|Edg|OPR|Android/i.test(navigator.userAgent);
+    // Every browser on iOS/iPadOS runs on WebKit (including Chrome/Firefox for iOS),
+    // so the gesture rule applies to all of them.
+    const IS_IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const IS_WEBKIT_ENGINE = IS_IOS || (/AppleWebKit/i.test(navigator.userAgent) &&
+      !/Chrome|Chromium|CriOS|Edg|OPR|Android/i.test(navigator.userAgent));
 
     // True while the only thing playing is the priming utterance (it must not be
     // cancelled: cancelling it would discard the "trusted speech session").
